@@ -1,0 +1,259 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "resqroute/contracts/engine_io.schema.json",
+  "title": "EngineIO",
+  "description": "JSON protocol between the Python backend and the C++ algorithm engine (stdin → stdout). Frozen in Phase 0.",
+
+  "definitions": {
+
+    "EngineRequest": {
+      "type": "object",
+      "required": ["request_id", "algorithm", "graph", "source", "destination"],
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "description": "UUID echoed back in the response for correlation."
+        },
+        "algorithm": {
+          "type": "string",
+          "enum": ["dijkstra", "astar", "bfs", "floyd_warshall", "dstar_lite"],
+          "description": "Which algorithm to run."
+        },
+        "graph": {
+          "$ref": "graph.schema.json",
+          "description": "Full graph snapshot (the engine is stateless)."
+        },
+        "source": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Source node id."
+        },
+        "destination": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Destination node id."
+        },
+        "floyd_warshall_node_limit": {
+          "type": "integer",
+          "default": 300,
+          "description": "If node_count > this value, the engine refuses Floyd-Warshall."
+        },
+        "v_max_kmh": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "True upper bound on road speeds (km/h) for A* heuristic admissibility. If omitted, the engine computes max(speed_kmh) from the graph edges."
+        },
+        "world_size_km": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 10.0,
+          "description": "Physical span in km corresponding to a normalised coordinate span of 1.0."
+        },
+        "dstar_replan_deltas": {
+          "type": "array",
+          "description": "Optional prior-state edge deltas for authentic incremental D* Lite replanning.",
+          "items": {
+            "type": "object",
+            "required": ["edge_id", "prev_congestion_multiplier", "prev_blocked"],
+            "additionalProperties": false,
+            "properties": {
+              "edge_id": { "type": "integer", "minimum": 0 },
+              "prev_congestion_multiplier": { "type": "number", "minimum": 1.0 },
+              "prev_blocked": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+
+    "EngineResponse": {
+      "type": "object",
+      "required": [
+        "request_id", "algorithm", "success",
+        "execution_time_ms", "visited_nodes", "expanded_nodes", "operation_count"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "request_id":        { "type": "string" },
+        "algorithm":         { "type": "string", "enum": ["dijkstra", "astar", "bfs", "floyd_warshall", "dstar_lite"] },
+        "success":           { "type": "boolean" },
+        "path": {
+          "oneOf": [
+            { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+            { "type": "null" }
+          ],
+          "description": "Ordered list of node ids from source to destination, null on failure."
+        },
+        "total_cost": {
+          "oneOf": [{ "type": "number" }, { "type": "null" }],
+          "description": "Optimal cost in the edge-weight unit (minutes for weighted algos). Null on failure."
+        },
+        "path_distance_km": {
+          "oneOf": [{ "type": "number" }, { "type": "null" }],
+          "description": "Sum of distance_km along the path. Null on failure."
+        },
+        "execution_time_ms": {
+          "type": "number",
+          "description": "Wall-clock time measured inside the C++ engine in milliseconds."
+        },
+        "visited_nodes": {
+          "type": "integer",
+          "description": "Number of nodes whose shortest distance was finalised (settled)."
+        },
+        "expanded_nodes": {
+          "type": "integer",
+          "description": "Number of nodes popped from the priority queue / queue."
+        },
+        "operation_count": {
+          "type": "integer",
+          "description": "Algorithm-specific: heap ops for Dijkstra/A*, edge relaxations for BFS, cell updates for Floyd-Warshall."
+        },
+        "memory_bytes": {
+          "oneOf": [{ "type": "integer" }, { "type": "null" }],
+          "description": "Estimated peak heap allocation in bytes. Null if not measured."
+        },
+        "error": {
+          "oneOf": [{ "type": "string" }, { "type": "null" }],
+          "description": "Human-readable error message on failure, null on success."
+        }
+      }
+    },
+
+    "BenchmarkRequest": {
+      "type": "object",
+      "required": ["request_id", "mode", "algorithms", "graph_sizes", "trials", "seed"],
+      "additionalProperties": false,
+      "properties": {
+        "request_id":   { "type": "string" },
+        "mode":         { "type": "string", "enum": ["benchmark"] },
+        "algorithms":   {
+          "type": "array",
+          "items": { "type": "string", "enum": ["dijkstra", "astar", "bfs", "floyd_warshall", "dstar_lite"] },
+          "minItems": 1
+        },
+        "graph_sizes":  {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 2 },
+          "description": "Node counts to benchmark. Floyd-Warshall is skipped above floyd_warshall_node_limit."
+        },
+        "trials":       { "type": "integer", "minimum": 2, "description": "Trials per (algorithm, size) cell. First trial is a warm-up and excluded from stats." },
+        "seed":         { "type": "integer" },
+        "floyd_warshall_node_limit": { "type": "integer", "default": 300 }
+      }
+    },
+
+    "BenchmarkTrialResult": {
+      "type": "object",
+      "required": ["algorithm", "node_count", "trial", "execution_time_ms", "visited_nodes", "expanded_nodes", "operation_count"],
+      "additionalProperties": false,
+      "properties": {
+        "algorithm":          { "type": "string" },
+        "node_count":         { "type": "integer" },
+        "trial":              { "type": "integer", "description": "1-based trial index (0 = warm-up, excluded from stats)." },
+        "execution_time_ms":  { "type": "number" },
+        "visited_nodes":      { "type": "integer" },
+        "expanded_nodes":     { "type": "integer" },
+        "operation_count":    { "type": "integer" },
+        "memory_bytes":       { "oneOf": [{ "type": "integer" }, { "type": "null" }] }
+      }
+    },
+
+    "BenchmarkResponse": {
+      "type": "object",
+      "required": ["request_id", "trials", "summary"],
+      "additionalProperties": false,
+      "properties": {
+        "request_id": { "type": "string" },
+        "trials": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/BenchmarkTrialResult" }
+        },
+        "summary": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/BenchmarkSummaryRow" }
+        },
+        "machine_info": {
+          "type": "object",
+          "description": "Compiler, flags, OS, CPU info recorded at benchmark time.",
+          "additionalProperties": true
+        }
+      }
+    },
+
+    "BenchmarkSummaryRow": {
+      "type": "object",
+      "required": ["algorithm", "node_count", "mean_time_ms", "std_time_ms", "median_time_ms", "mean_visited", "mean_ops"],
+      "additionalProperties": false,
+      "properties": {
+        "algorithm":        { "type": "string" },
+        "node_count":       { "type": "integer" },
+        "mean_time_ms":     { "type": "number" },
+        "std_time_ms":      { "type": "number" },
+        "median_time_ms":   { "type": "number" },
+        "mean_visited":     { "type": "number" },
+        "mean_ops":         { "type": "number" },
+        "mean_memory_bytes":{ "oneOf": [{ "type": "number" }, { "type": "null" }] }
+      }
+    },
+
+    "DispatchRequest": {
+      "type": "object",
+      "required": ["request_id", "mode", "algorithm", "graph", "ambulance_nodes", "incident_nodes"],
+      "additionalProperties": false,
+      "properties": {
+        "request_id": { "type": "string" },
+        "mode":       { "type": "string", "enum": ["dispatch"] },
+        "algorithm":  { "type": "string", "enum": ["dijkstra", "astar", "dstar_lite"] },
+        "strategy":   { "type": "string", "enum": ["optimal", "greedy"], "default": "optimal" },
+        "graph":      { "$ref": "graph.schema.json" },
+        "ambulance_nodes": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0 },
+          "minItems": 1,
+          "maxItems": 10
+        },
+        "incident_nodes": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0 },
+          "minItems": 1,
+          "maxItems": 10
+        },
+        "v_max_kmh":     { "type": "number", "exclusiveMinimum": 0 },
+        "world_size_km": { "type": "number", "exclusiveMinimum": 0, "default": 10.0 }
+      }
+    },
+
+    "DispatchAssignment": {
+      "type": "object",
+      "required": ["ambulance_node", "incident_node", "reachable"],
+      "additionalProperties": false,
+      "properties": {
+        "ambulance_node":   { "type": "integer", "minimum": 0 },
+        "incident_node":    { "type": "integer", "minimum": 0 },
+        "reachable":        { "type": "boolean" },
+        "path":             { "oneOf": [{ "type": "array", "items": { "type": "integer", "minimum": 0 } }, { "type": "null" }] },
+        "total_cost":       { "oneOf": [{ "type": "number" }, { "type": "null" }] },
+        "path_distance_km": { "oneOf": [{ "type": "number" }, { "type": "null" }] }
+      }
+    },
+
+    "DispatchResponse": {
+      "type": "object",
+      "required": ["request_id", "success", "algorithm", "strategy", "assignments", "unassigned_incidents", "execution_time_ms"],
+      "additionalProperties": false,
+      "properties": {
+        "request_id":             { "type": "string" },
+        "success":                { "type": "boolean" },
+        "algorithm":              { "type": "string", "enum": ["dijkstra", "astar", "dstar_lite"] },
+        "strategy":               { "type": "string", "enum": ["optimal", "greedy"] },
+        "assignments":            { "type": "array", "items": { "$ref": "#/definitions/DispatchAssignment" } },
+        "unassigned_incidents":   { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+        "total_response_time_min":{ "oneOf": [{ "type": "number" }, { "type": "null" }] },
+        "max_response_time_min":  { "oneOf": [{ "type": "number" }, { "type": "null" }] },
+        "execution_time_ms":      { "type": "number" },
+        "error":                  { "oneOf": [{ "type": "string" }, { "type": "null" }] }
+      }
+    }
+  }
+}

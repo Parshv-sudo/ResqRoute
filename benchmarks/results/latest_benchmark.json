@@ -1,0 +1,3103 @@
+{
+  "request_id": "bench-196776a800d9",
+  "trials": [
+    {
+      "algorithm": "dijkstra",
+      "node_count": 50,
+      "trial": 1,
+      "execution_time_ms": 0.0032,
+      "visited_nodes": 49,
+      "expanded_nodes": 54,
+      "operation_count": 109,
+      "memory_bytes": 1042
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 50,
+      "trial": 2,
+      "execution_time_ms": 0.0019,
+      "visited_nodes": 49,
+      "expanded_nodes": 54,
+      "operation_count": 109,
+      "memory_bytes": 1042
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 50,
+      "trial": 3,
+      "execution_time_ms": 0.0029,
+      "visited_nodes": 49,
+      "expanded_nodes": 54,
+      "operation_count": 109,
+      "memory_bytes": 1042
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 50,
+      "trial": 4,
+      "execution_time_ms": 0.0017,
+      "visited_nodes": 49,
+      "expanded_nodes": 54,
+      "operation_count": 109,
+      "memory_bytes": 1042
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 50,
+      "trial": 5,
+      "execution_time_ms": 0.0016,
+      "visited_nodes": 49,
+      "expanded_nodes": 54,
+      "operation_count": 109,
+      "memory_bytes": 1042
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 50,
+      "trial": 6,
+      "execution_time_ms": 0.0015,
+      "visited_nodes": 49,
+      "expanded_nodes": 54,
+      "operation_count": 109,
+      "memory_bytes": 1042
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 50,
+      "trial": 7,
+      "execution_time_ms": 0.0101,
+      "visited_nodes": 49,
+      "expanded_nodes": 54,
+      "operation_count": 109,
+      "memory_bytes": 1042
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 50,
+      "trial": 8,
+      "execution_time_ms": 0.0015,
+      "visited_nodes": 49,
+      "expanded_nodes": 54,
+      "operation_count": 109,
+      "memory_bytes": 1042
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 50,
+      "trial": 9,
+      "execution_time_ms": 0.0015,
+      "visited_nodes": 49,
+      "expanded_nodes": 54,
+      "operation_count": 109,
+      "memory_bytes": 1042
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 50,
+      "trial": 10,
+      "execution_time_ms": 0.0015,
+      "visited_nodes": 49,
+      "expanded_nodes": 54,
+      "operation_count": 109,
+      "memory_bytes": 1042
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 50,
+      "trial": 1,
+      "execution_time_ms": 0.0036,
+      "visited_nodes": 41,
+      "expanded_nodes": 44,
+      "operation_count": 101,
+      "memory_bytes": 1106
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 50,
+      "trial": 2,
+      "execution_time_ms": 0.0022,
+      "visited_nodes": 41,
+      "expanded_nodes": 44,
+      "operation_count": 101,
+      "memory_bytes": 1106
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 50,
+      "trial": 3,
+      "execution_time_ms": 0.0021,
+      "visited_nodes": 41,
+      "expanded_nodes": 44,
+      "operation_count": 101,
+      "memory_bytes": 1106
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 50,
+      "trial": 4,
+      "execution_time_ms": 0.0018,
+      "visited_nodes": 41,
+      "expanded_nodes": 44,
+      "operation_count": 101,
+      "memory_bytes": 1106
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 50,
+      "trial": 5,
+      "execution_time_ms": 0.0019,
+      "visited_nodes": 41,
+      "expanded_nodes": 44,
+      "operation_count": 101,
+      "memory_bytes": 1106
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 50,
+      "trial": 6,
+      "execution_time_ms": 0.0019,
+      "visited_nodes": 41,
+      "expanded_nodes": 44,
+      "operation_count": 101,
+      "memory_bytes": 1106
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 50,
+      "trial": 7,
+      "execution_time_ms": 0.0018,
+      "visited_nodes": 41,
+      "expanded_nodes": 44,
+      "operation_count": 101,
+      "memory_bytes": 1106
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 50,
+      "trial": 8,
+      "execution_time_ms": 0.0019,
+      "visited_nodes": 41,
+      "expanded_nodes": 44,
+      "operation_count": 101,
+      "memory_bytes": 1106
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 50,
+      "trial": 9,
+      "execution_time_ms": 0.0019,
+      "visited_nodes": 41,
+      "expanded_nodes": 44,
+      "operation_count": 101,
+      "memory_bytes": 1106
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 50,
+      "trial": 10,
+      "execution_time_ms": 0.0019,
+      "visited_nodes": 41,
+      "expanded_nodes": 44,
+      "operation_count": 101,
+      "memory_bytes": 1106
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 50,
+      "trial": 1,
+      "execution_time_ms": 0.0016,
+      "visited_nodes": 49,
+      "expanded_nodes": 46,
+      "operation_count": 168,
+      "memory_bytes": 498
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 50,
+      "trial": 2,
+      "execution_time_ms": 0.0008,
+      "visited_nodes": 49,
+      "expanded_nodes": 46,
+      "operation_count": 168,
+      "memory_bytes": 498
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 50,
+      "trial": 3,
+      "execution_time_ms": 0.0008,
+      "visited_nodes": 49,
+      "expanded_nodes": 46,
+      "operation_count": 168,
+      "memory_bytes": 498
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 50,
+      "trial": 4,
+      "execution_time_ms": 0.0008,
+      "visited_nodes": 49,
+      "expanded_nodes": 46,
+      "operation_count": 168,
+      "memory_bytes": 498
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 50,
+      "trial": 5,
+      "execution_time_ms": 0.0011,
+      "visited_nodes": 49,
+      "expanded_nodes": 46,
+      "operation_count": 168,
+      "memory_bytes": 498
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 50,
+      "trial": 6,
+      "execution_time_ms": 0.0008,
+      "visited_nodes": 49,
+      "expanded_nodes": 46,
+      "operation_count": 168,
+      "memory_bytes": 498
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 50,
+      "trial": 7,
+      "execution_time_ms": 0.0007,
+      "visited_nodes": 49,
+      "expanded_nodes": 46,
+      "operation_count": 168,
+      "memory_bytes": 498
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 50,
+      "trial": 8,
+      "execution_time_ms": 0.0007,
+      "visited_nodes": 49,
+      "expanded_nodes": 46,
+      "operation_count": 168,
+      "memory_bytes": 498
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 50,
+      "trial": 9,
+      "execution_time_ms": 0.0007,
+      "visited_nodes": 49,
+      "expanded_nodes": 46,
+      "operation_count": 168,
+      "memory_bytes": 498
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 50,
+      "trial": 10,
+      "execution_time_ms": 0.0009,
+      "visited_nodes": 49,
+      "expanded_nodes": 46,
+      "operation_count": 168,
+      "memory_bytes": 498
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 50,
+      "trial": 1,
+      "execution_time_ms": 0.0928,
+      "visited_nodes": 50,
+      "expanded_nodes": 50,
+      "operation_count": 82300,
+      "memory_bytes": 30000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 50,
+      "trial": 2,
+      "execution_time_ms": 0.083,
+      "visited_nodes": 50,
+      "expanded_nodes": 50,
+      "operation_count": 82300,
+      "memory_bytes": 30000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 50,
+      "trial": 3,
+      "execution_time_ms": 0.0822,
+      "visited_nodes": 50,
+      "expanded_nodes": 50,
+      "operation_count": 82300,
+      "memory_bytes": 30000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 50,
+      "trial": 4,
+      "execution_time_ms": 0.079,
+      "visited_nodes": 50,
+      "expanded_nodes": 50,
+      "operation_count": 82300,
+      "memory_bytes": 30000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 50,
+      "trial": 5,
+      "execution_time_ms": 0.089,
+      "visited_nodes": 50,
+      "expanded_nodes": 50,
+      "operation_count": 82300,
+      "memory_bytes": 30000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 50,
+      "trial": 6,
+      "execution_time_ms": 0.0795,
+      "visited_nodes": 50,
+      "expanded_nodes": 50,
+      "operation_count": 82300,
+      "memory_bytes": 30000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 50,
+      "trial": 7,
+      "execution_time_ms": 0.0772,
+      "visited_nodes": 50,
+      "expanded_nodes": 50,
+      "operation_count": 82300,
+      "memory_bytes": 30000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 50,
+      "trial": 8,
+      "execution_time_ms": 0.0774,
+      "visited_nodes": 50,
+      "expanded_nodes": 50,
+      "operation_count": 82300,
+      "memory_bytes": 30000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 50,
+      "trial": 9,
+      "execution_time_ms": 0.0775,
+      "visited_nodes": 50,
+      "expanded_nodes": 50,
+      "operation_count": 82300,
+      "memory_bytes": 30000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 50,
+      "trial": 10,
+      "execution_time_ms": 0.0859,
+      "visited_nodes": 50,
+      "expanded_nodes": 50,
+      "operation_count": 82300,
+      "memory_bytes": 30000
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 100,
+      "trial": 1,
+      "execution_time_ms": 0.0045,
+      "visited_nodes": 99,
+      "expanded_nodes": 121,
+      "operation_count": 248,
+      "memory_bytes": 2100
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 100,
+      "trial": 2,
+      "execution_time_ms": 0.0036,
+      "visited_nodes": 99,
+      "expanded_nodes": 121,
+      "operation_count": 248,
+      "memory_bytes": 2100
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 100,
+      "trial": 3,
+      "execution_time_ms": 0.0035,
+      "visited_nodes": 99,
+      "expanded_nodes": 121,
+      "operation_count": 248,
+      "memory_bytes": 2100
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 100,
+      "trial": 4,
+      "execution_time_ms": 0.0035,
+      "visited_nodes": 99,
+      "expanded_nodes": 121,
+      "operation_count": 248,
+      "memory_bytes": 2100
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 100,
+      "trial": 5,
+      "execution_time_ms": 0.0035,
+      "visited_nodes": 99,
+      "expanded_nodes": 121,
+      "operation_count": 248,
+      "memory_bytes": 2100
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 100,
+      "trial": 6,
+      "execution_time_ms": 0.0035,
+      "visited_nodes": 99,
+      "expanded_nodes": 121,
+      "operation_count": 248,
+      "memory_bytes": 2100
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 100,
+      "trial": 7,
+      "execution_time_ms": 0.0032,
+      "visited_nodes": 99,
+      "expanded_nodes": 121,
+      "operation_count": 248,
+      "memory_bytes": 2100
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 100,
+      "trial": 8,
+      "execution_time_ms": 0.0033,
+      "visited_nodes": 99,
+      "expanded_nodes": 121,
+      "operation_count": 248,
+      "memory_bytes": 2100
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 100,
+      "trial": 9,
+      "execution_time_ms": 0.0036,
+      "visited_nodes": 99,
+      "expanded_nodes": 121,
+      "operation_count": 248,
+      "memory_bytes": 2100
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 100,
+      "trial": 10,
+      "execution_time_ms": 0.0037,
+      "visited_nodes": 99,
+      "expanded_nodes": 121,
+      "operation_count": 248,
+      "memory_bytes": 2100
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 100,
+      "trial": 1,
+      "execution_time_ms": 0.004,
+      "visited_nodes": 56,
+      "expanded_nodes": 65,
+      "operation_count": 162,
+      "memory_bytes": 2244
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 100,
+      "trial": 2,
+      "execution_time_ms": 0.0031,
+      "visited_nodes": 56,
+      "expanded_nodes": 65,
+      "operation_count": 162,
+      "memory_bytes": 2244
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 100,
+      "trial": 3,
+      "execution_time_ms": 0.0031,
+      "visited_nodes": 56,
+      "expanded_nodes": 65,
+      "operation_count": 162,
+      "memory_bytes": 2244
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 100,
+      "trial": 4,
+      "execution_time_ms": 0.003,
+      "visited_nodes": 56,
+      "expanded_nodes": 65,
+      "operation_count": 162,
+      "memory_bytes": 2244
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 100,
+      "trial": 5,
+      "execution_time_ms": 0.0031,
+      "visited_nodes": 56,
+      "expanded_nodes": 65,
+      "operation_count": 162,
+      "memory_bytes": 2244
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 100,
+      "trial": 6,
+      "execution_time_ms": 0.0031,
+      "visited_nodes": 56,
+      "expanded_nodes": 65,
+      "operation_count": 162,
+      "memory_bytes": 2244
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 100,
+      "trial": 7,
+      "execution_time_ms": 0.0031,
+      "visited_nodes": 56,
+      "expanded_nodes": 65,
+      "operation_count": 162,
+      "memory_bytes": 2244
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 100,
+      "trial": 8,
+      "execution_time_ms": 0.003,
+      "visited_nodes": 56,
+      "expanded_nodes": 65,
+      "operation_count": 162,
+      "memory_bytes": 2244
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 100,
+      "trial": 9,
+      "execution_time_ms": 0.0033,
+      "visited_nodes": 56,
+      "expanded_nodes": 65,
+      "operation_count": 162,
+      "memory_bytes": 2244
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 100,
+      "trial": 10,
+      "execution_time_ms": 0.003,
+      "visited_nodes": 56,
+      "expanded_nodes": 65,
+      "operation_count": 162,
+      "memory_bytes": 2244
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 100,
+      "trial": 1,
+      "execution_time_ms": 0.0008,
+      "visited_nodes": 53,
+      "expanded_nodes": 35,
+      "operation_count": 132,
+      "memory_bytes": 972
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 100,
+      "trial": 2,
+      "execution_time_ms": 0.0006,
+      "visited_nodes": 53,
+      "expanded_nodes": 35,
+      "operation_count": 132,
+      "memory_bytes": 972
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 100,
+      "trial": 3,
+      "execution_time_ms": 0.0006,
+      "visited_nodes": 53,
+      "expanded_nodes": 35,
+      "operation_count": 132,
+      "memory_bytes": 972
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 100,
+      "trial": 4,
+      "execution_time_ms": 0.0008,
+      "visited_nodes": 53,
+      "expanded_nodes": 35,
+      "operation_count": 132,
+      "memory_bytes": 972
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 100,
+      "trial": 5,
+      "execution_time_ms": 0.0006,
+      "visited_nodes": 53,
+      "expanded_nodes": 35,
+      "operation_count": 132,
+      "memory_bytes": 972
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 100,
+      "trial": 6,
+      "execution_time_ms": 0.0007,
+      "visited_nodes": 53,
+      "expanded_nodes": 35,
+      "operation_count": 132,
+      "memory_bytes": 972
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 100,
+      "trial": 7,
+      "execution_time_ms": 0.0007,
+      "visited_nodes": 53,
+      "expanded_nodes": 35,
+      "operation_count": 132,
+      "memory_bytes": 972
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 100,
+      "trial": 8,
+      "execution_time_ms": 0.0007,
+      "visited_nodes": 53,
+      "expanded_nodes": 35,
+      "operation_count": 132,
+      "memory_bytes": 972
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 100,
+      "trial": 9,
+      "execution_time_ms": 0.0006,
+      "visited_nodes": 53,
+      "expanded_nodes": 35,
+      "operation_count": 132,
+      "memory_bytes": 972
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 100,
+      "trial": 10,
+      "execution_time_ms": 0.0006,
+      "visited_nodes": 53,
+      "expanded_nodes": 35,
+      "operation_count": 132,
+      "memory_bytes": 972
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 100,
+      "trial": 1,
+      "execution_time_ms": 0.6025,
+      "visited_nodes": 100,
+      "expanded_nodes": 100,
+      "operation_count": 615600,
+      "memory_bytes": 120000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 100,
+      "trial": 2,
+      "execution_time_ms": 0.5805,
+      "visited_nodes": 100,
+      "expanded_nodes": 100,
+      "operation_count": 615600,
+      "memory_bytes": 120000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 100,
+      "trial": 3,
+      "execution_time_ms": 0.5932,
+      "visited_nodes": 100,
+      "expanded_nodes": 100,
+      "operation_count": 615600,
+      "memory_bytes": 120000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 100,
+      "trial": 4,
+      "execution_time_ms": 0.5787,
+      "visited_nodes": 100,
+      "expanded_nodes": 100,
+      "operation_count": 615600,
+      "memory_bytes": 120000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 100,
+      "trial": 5,
+      "execution_time_ms": 0.5878,
+      "visited_nodes": 100,
+      "expanded_nodes": 100,
+      "operation_count": 615600,
+      "memory_bytes": 120000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 100,
+      "trial": 6,
+      "execution_time_ms": 0.5654,
+      "visited_nodes": 100,
+      "expanded_nodes": 100,
+      "operation_count": 615600,
+      "memory_bytes": 120000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 100,
+      "trial": 7,
+      "execution_time_ms": 0.5977,
+      "visited_nodes": 100,
+      "expanded_nodes": 100,
+      "operation_count": 615600,
+      "memory_bytes": 120000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 100,
+      "trial": 8,
+      "execution_time_ms": 0.5711,
+      "visited_nodes": 100,
+      "expanded_nodes": 100,
+      "operation_count": 615600,
+      "memory_bytes": 120000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 100,
+      "trial": 9,
+      "execution_time_ms": 0.5896,
+      "visited_nodes": 100,
+      "expanded_nodes": 100,
+      "operation_count": 615600,
+      "memory_bytes": 120000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 100,
+      "trial": 10,
+      "execution_time_ms": 0.5939,
+      "visited_nodes": 100,
+      "expanded_nodes": 100,
+      "operation_count": 615600,
+      "memory_bytes": 120000
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 200,
+      "trial": 1,
+      "execution_time_ms": 0.0086,
+      "visited_nodes": 182,
+      "expanded_nodes": 213,
+      "operation_count": 455,
+      "memory_bytes": 4056
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 200,
+      "trial": 2,
+      "execution_time_ms": 0.0071,
+      "visited_nodes": 182,
+      "expanded_nodes": 213,
+      "operation_count": 455,
+      "memory_bytes": 4056
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 200,
+      "trial": 3,
+      "execution_time_ms": 0.0064,
+      "visited_nodes": 182,
+      "expanded_nodes": 213,
+      "operation_count": 455,
+      "memory_bytes": 4056
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 200,
+      "trial": 4,
+      "execution_time_ms": 0.0065,
+      "visited_nodes": 182,
+      "expanded_nodes": 213,
+      "operation_count": 455,
+      "memory_bytes": 4056
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 200,
+      "trial": 5,
+      "execution_time_ms": 0.0062,
+      "visited_nodes": 182,
+      "expanded_nodes": 213,
+      "operation_count": 455,
+      "memory_bytes": 4056
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 200,
+      "trial": 6,
+      "execution_time_ms": 0.0063,
+      "visited_nodes": 182,
+      "expanded_nodes": 213,
+      "operation_count": 455,
+      "memory_bytes": 4056
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 200,
+      "trial": 7,
+      "execution_time_ms": 0.0065,
+      "visited_nodes": 182,
+      "expanded_nodes": 213,
+      "operation_count": 455,
+      "memory_bytes": 4056
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 200,
+      "trial": 8,
+      "execution_time_ms": 0.0062,
+      "visited_nodes": 182,
+      "expanded_nodes": 213,
+      "operation_count": 455,
+      "memory_bytes": 4056
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 200,
+      "trial": 9,
+      "execution_time_ms": 0.0063,
+      "visited_nodes": 182,
+      "expanded_nodes": 213,
+      "operation_count": 455,
+      "memory_bytes": 4056
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 200,
+      "trial": 10,
+      "execution_time_ms": 0.0064,
+      "visited_nodes": 182,
+      "expanded_nodes": 213,
+      "operation_count": 455,
+      "memory_bytes": 4056
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 200,
+      "trial": 1,
+      "execution_time_ms": 0.0021,
+      "visited_nodes": 28,
+      "expanded_nodes": 32,
+      "operation_count": 90,
+      "memory_bytes": 3832
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 200,
+      "trial": 2,
+      "execution_time_ms": 0.0019,
+      "visited_nodes": 28,
+      "expanded_nodes": 32,
+      "operation_count": 90,
+      "memory_bytes": 3832
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 200,
+      "trial": 3,
+      "execution_time_ms": 0.0019,
+      "visited_nodes": 28,
+      "expanded_nodes": 32,
+      "operation_count": 90,
+      "memory_bytes": 3832
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 200,
+      "trial": 4,
+      "execution_time_ms": 0.0019,
+      "visited_nodes": 28,
+      "expanded_nodes": 32,
+      "operation_count": 90,
+      "memory_bytes": 3832
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 200,
+      "trial": 5,
+      "execution_time_ms": 0.0018,
+      "visited_nodes": 28,
+      "expanded_nodes": 32,
+      "operation_count": 90,
+      "memory_bytes": 3832
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 200,
+      "trial": 6,
+      "execution_time_ms": 0.0018,
+      "visited_nodes": 28,
+      "expanded_nodes": 32,
+      "operation_count": 90,
+      "memory_bytes": 3832
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 200,
+      "trial": 7,
+      "execution_time_ms": 0.0018,
+      "visited_nodes": 28,
+      "expanded_nodes": 32,
+      "operation_count": 90,
+      "memory_bytes": 3832
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 200,
+      "trial": 8,
+      "execution_time_ms": 0.0018,
+      "visited_nodes": 28,
+      "expanded_nodes": 32,
+      "operation_count": 90,
+      "memory_bytes": 3832
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 200,
+      "trial": 9,
+      "execution_time_ms": 0.0018,
+      "visited_nodes": 28,
+      "expanded_nodes": 32,
+      "operation_count": 90,
+      "memory_bytes": 3832
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 200,
+      "trial": 10,
+      "execution_time_ms": 0.0019,
+      "visited_nodes": 28,
+      "expanded_nodes": 32,
+      "operation_count": 90,
+      "memory_bytes": 3832
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 200,
+      "trial": 1,
+      "execution_time_ms": 0.0008,
+      "visited_nodes": 61,
+      "expanded_nodes": 34,
+      "operation_count": 130,
+      "memory_bytes": 1908
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 200,
+      "trial": 2,
+      "execution_time_ms": 0.0006,
+      "visited_nodes": 61,
+      "expanded_nodes": 34,
+      "operation_count": 130,
+      "memory_bytes": 1908
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 200,
+      "trial": 3,
+      "execution_time_ms": 0.0007,
+      "visited_nodes": 61,
+      "expanded_nodes": 34,
+      "operation_count": 130,
+      "memory_bytes": 1908
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 200,
+      "trial": 4,
+      "execution_time_ms": 0.0008,
+      "visited_nodes": 61,
+      "expanded_nodes": 34,
+      "operation_count": 130,
+      "memory_bytes": 1908
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 200,
+      "trial": 5,
+      "execution_time_ms": 0.0007,
+      "visited_nodes": 61,
+      "expanded_nodes": 34,
+      "operation_count": 130,
+      "memory_bytes": 1908
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 200,
+      "trial": 6,
+      "execution_time_ms": 0.0008,
+      "visited_nodes": 61,
+      "expanded_nodes": 34,
+      "operation_count": 130,
+      "memory_bytes": 1908
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 200,
+      "trial": 7,
+      "execution_time_ms": 0.0006,
+      "visited_nodes": 61,
+      "expanded_nodes": 34,
+      "operation_count": 130,
+      "memory_bytes": 1908
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 200,
+      "trial": 8,
+      "execution_time_ms": 0.0008,
+      "visited_nodes": 61,
+      "expanded_nodes": 34,
+      "operation_count": 130,
+      "memory_bytes": 1908
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 200,
+      "trial": 9,
+      "execution_time_ms": 0.0007,
+      "visited_nodes": 61,
+      "expanded_nodes": 34,
+      "operation_count": 130,
+      "memory_bytes": 1908
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 200,
+      "trial": 10,
+      "execution_time_ms": 0.0006,
+      "visited_nodes": 61,
+      "expanded_nodes": 34,
+      "operation_count": 130,
+      "memory_bytes": 1908
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 200,
+      "trial": 1,
+      "execution_time_ms": 4.3424,
+      "visited_nodes": 200,
+      "expanded_nodes": 200,
+      "operation_count": 4810000,
+      "memory_bytes": 480000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 200,
+      "trial": 2,
+      "execution_time_ms": 4.0299,
+      "visited_nodes": 200,
+      "expanded_nodes": 200,
+      "operation_count": 4810000,
+      "memory_bytes": 480000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 200,
+      "trial": 3,
+      "execution_time_ms": 4.0861,
+      "visited_nodes": 200,
+      "expanded_nodes": 200,
+      "operation_count": 4810000,
+      "memory_bytes": 480000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 200,
+      "trial": 4,
+      "execution_time_ms": 4.1338,
+      "visited_nodes": 200,
+      "expanded_nodes": 200,
+      "operation_count": 4810000,
+      "memory_bytes": 480000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 200,
+      "trial": 5,
+      "execution_time_ms": 4.1778,
+      "visited_nodes": 200,
+      "expanded_nodes": 200,
+      "operation_count": 4810000,
+      "memory_bytes": 480000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 200,
+      "trial": 6,
+      "execution_time_ms": 4.2183,
+      "visited_nodes": 200,
+      "expanded_nodes": 200,
+      "operation_count": 4810000,
+      "memory_bytes": 480000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 200,
+      "trial": 7,
+      "execution_time_ms": 4.119,
+      "visited_nodes": 200,
+      "expanded_nodes": 200,
+      "operation_count": 4810000,
+      "memory_bytes": 480000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 200,
+      "trial": 8,
+      "execution_time_ms": 4.1224,
+      "visited_nodes": 200,
+      "expanded_nodes": 200,
+      "operation_count": 4810000,
+      "memory_bytes": 480000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 200,
+      "trial": 9,
+      "execution_time_ms": 4.6363,
+      "visited_nodes": 200,
+      "expanded_nodes": 200,
+      "operation_count": 4810000,
+      "memory_bytes": 480000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 200,
+      "trial": 10,
+      "execution_time_ms": 4.1096,
+      "visited_nodes": 200,
+      "expanded_nodes": 200,
+      "operation_count": 4810000,
+      "memory_bytes": 480000
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 300,
+      "trial": 1,
+      "execution_time_ms": 0.0232,
+      "visited_nodes": 300,
+      "expanded_nodes": 389,
+      "operation_count": 782,
+      "memory_bytes": 6076
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 300,
+      "trial": 2,
+      "execution_time_ms": 0.0143,
+      "visited_nodes": 300,
+      "expanded_nodes": 389,
+      "operation_count": 782,
+      "memory_bytes": 6076
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 300,
+      "trial": 3,
+      "execution_time_ms": 0.0631,
+      "visited_nodes": 300,
+      "expanded_nodes": 389,
+      "operation_count": 782,
+      "memory_bytes": 6076
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 300,
+      "trial": 4,
+      "execution_time_ms": 0.0108,
+      "visited_nodes": 300,
+      "expanded_nodes": 389,
+      "operation_count": 782,
+      "memory_bytes": 6076
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 300,
+      "trial": 5,
+      "execution_time_ms": 0.0116,
+      "visited_nodes": 300,
+      "expanded_nodes": 389,
+      "operation_count": 782,
+      "memory_bytes": 6076
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 300,
+      "trial": 6,
+      "execution_time_ms": 0.0118,
+      "visited_nodes": 300,
+      "expanded_nodes": 389,
+      "operation_count": 782,
+      "memory_bytes": 6076
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 300,
+      "trial": 7,
+      "execution_time_ms": 0.0106,
+      "visited_nodes": 300,
+      "expanded_nodes": 389,
+      "operation_count": 782,
+      "memory_bytes": 6076
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 300,
+      "trial": 8,
+      "execution_time_ms": 0.0104,
+      "visited_nodes": 300,
+      "expanded_nodes": 389,
+      "operation_count": 782,
+      "memory_bytes": 6076
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 300,
+      "trial": 9,
+      "execution_time_ms": 0.0102,
+      "visited_nodes": 300,
+      "expanded_nodes": 389,
+      "operation_count": 782,
+      "memory_bytes": 6076
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 300,
+      "trial": 10,
+      "execution_time_ms": 0.0109,
+      "visited_nodes": 300,
+      "expanded_nodes": 389,
+      "operation_count": 782,
+      "memory_bytes": 6076
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 300,
+      "trial": 1,
+      "execution_time_ms": 0.028,
+      "visited_nodes": 274,
+      "expanded_nodes": 360,
+      "operation_count": 757,
+      "memory_bytes": 6236
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 300,
+      "trial": 2,
+      "execution_time_ms": 0.0181,
+      "visited_nodes": 274,
+      "expanded_nodes": 360,
+      "operation_count": 757,
+      "memory_bytes": 6236
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 300,
+      "trial": 3,
+      "execution_time_ms": 0.0153,
+      "visited_nodes": 274,
+      "expanded_nodes": 360,
+      "operation_count": 757,
+      "memory_bytes": 6236
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 300,
+      "trial": 4,
+      "execution_time_ms": 0.015,
+      "visited_nodes": 274,
+      "expanded_nodes": 360,
+      "operation_count": 757,
+      "memory_bytes": 6236
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 300,
+      "trial": 5,
+      "execution_time_ms": 0.0143,
+      "visited_nodes": 274,
+      "expanded_nodes": 360,
+      "operation_count": 757,
+      "memory_bytes": 6236
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 300,
+      "trial": 6,
+      "execution_time_ms": 0.0138,
+      "visited_nodes": 274,
+      "expanded_nodes": 360,
+      "operation_count": 757,
+      "memory_bytes": 6236
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 300,
+      "trial": 7,
+      "execution_time_ms": 0.0164,
+      "visited_nodes": 274,
+      "expanded_nodes": 360,
+      "operation_count": 757,
+      "memory_bytes": 6236
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 300,
+      "trial": 8,
+      "execution_time_ms": 0.0146,
+      "visited_nodes": 274,
+      "expanded_nodes": 360,
+      "operation_count": 757,
+      "memory_bytes": 6236
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 300,
+      "trial": 9,
+      "execution_time_ms": 0.0144,
+      "visited_nodes": 274,
+      "expanded_nodes": 360,
+      "operation_count": 757,
+      "memory_bytes": 6236
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 300,
+      "trial": 10,
+      "execution_time_ms": 0.0155,
+      "visited_nodes": 274,
+      "expanded_nodes": 360,
+      "operation_count": 757,
+      "memory_bytes": 6236
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 300,
+      "trial": 1,
+      "execution_time_ms": 0.0079,
+      "visited_nodes": 300,
+      "expanded_nodes": 298,
+      "operation_count": 1185,
+      "memory_bytes": 2948
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 300,
+      "trial": 2,
+      "execution_time_ms": 0.0053,
+      "visited_nodes": 300,
+      "expanded_nodes": 298,
+      "operation_count": 1185,
+      "memory_bytes": 2948
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 300,
+      "trial": 3,
+      "execution_time_ms": 0.0049,
+      "visited_nodes": 300,
+      "expanded_nodes": 298,
+      "operation_count": 1185,
+      "memory_bytes": 2948
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 300,
+      "trial": 4,
+      "execution_time_ms": 0.0045,
+      "visited_nodes": 300,
+      "expanded_nodes": 298,
+      "operation_count": 1185,
+      "memory_bytes": 2948
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 300,
+      "trial": 5,
+      "execution_time_ms": 0.0061,
+      "visited_nodes": 300,
+      "expanded_nodes": 298,
+      "operation_count": 1185,
+      "memory_bytes": 2948
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 300,
+      "trial": 6,
+      "execution_time_ms": 0.0052,
+      "visited_nodes": 300,
+      "expanded_nodes": 298,
+      "operation_count": 1185,
+      "memory_bytes": 2948
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 300,
+      "trial": 7,
+      "execution_time_ms": 0.0052,
+      "visited_nodes": 300,
+      "expanded_nodes": 298,
+      "operation_count": 1185,
+      "memory_bytes": 2948
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 300,
+      "trial": 8,
+      "execution_time_ms": 0.005,
+      "visited_nodes": 300,
+      "expanded_nodes": 298,
+      "operation_count": 1185,
+      "memory_bytes": 2948
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 300,
+      "trial": 9,
+      "execution_time_ms": 0.005,
+      "visited_nodes": 300,
+      "expanded_nodes": 298,
+      "operation_count": 1185,
+      "memory_bytes": 2948
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 300,
+      "trial": 10,
+      "execution_time_ms": 0.0047,
+      "visited_nodes": 300,
+      "expanded_nodes": 298,
+      "operation_count": 1185,
+      "memory_bytes": 2948
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 300,
+      "trial": 1,
+      "execution_time_ms": 13.7735,
+      "visited_nodes": 300,
+      "expanded_nodes": 300,
+      "operation_count": 15620400,
+      "memory_bytes": 1080000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 300,
+      "trial": 2,
+      "execution_time_ms": 13.7316,
+      "visited_nodes": 300,
+      "expanded_nodes": 300,
+      "operation_count": 15620400,
+      "memory_bytes": 1080000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 300,
+      "trial": 3,
+      "execution_time_ms": 13.2699,
+      "visited_nodes": 300,
+      "expanded_nodes": 300,
+      "operation_count": 15620400,
+      "memory_bytes": 1080000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 300,
+      "trial": 4,
+      "execution_time_ms": 15.4028,
+      "visited_nodes": 300,
+      "expanded_nodes": 300,
+      "operation_count": 15620400,
+      "memory_bytes": 1080000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 300,
+      "trial": 5,
+      "execution_time_ms": 13.5248,
+      "visited_nodes": 300,
+      "expanded_nodes": 300,
+      "operation_count": 15620400,
+      "memory_bytes": 1080000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 300,
+      "trial": 6,
+      "execution_time_ms": 14.471,
+      "visited_nodes": 300,
+      "expanded_nodes": 300,
+      "operation_count": 15620400,
+      "memory_bytes": 1080000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 300,
+      "trial": 7,
+      "execution_time_ms": 13.3841,
+      "visited_nodes": 300,
+      "expanded_nodes": 300,
+      "operation_count": 15620400,
+      "memory_bytes": 1080000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 300,
+      "trial": 8,
+      "execution_time_ms": 14.1347,
+      "visited_nodes": 300,
+      "expanded_nodes": 300,
+      "operation_count": 15620400,
+      "memory_bytes": 1080000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 300,
+      "trial": 9,
+      "execution_time_ms": 13.539,
+      "visited_nodes": 300,
+      "expanded_nodes": 300,
+      "operation_count": 15620400,
+      "memory_bytes": 1080000
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 300,
+      "trial": 10,
+      "execution_time_ms": 13.684,
+      "visited_nodes": 300,
+      "expanded_nodes": 300,
+      "operation_count": 15620400,
+      "memory_bytes": 1080000
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 500,
+      "trial": 1,
+      "execution_time_ms": 0.043,
+      "visited_nodes": 498,
+      "expanded_nodes": 618,
+      "operation_count": 1255,
+      "memory_bytes": 10052
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 500,
+      "trial": 2,
+      "execution_time_ms": 0.0253,
+      "visited_nodes": 498,
+      "expanded_nodes": 618,
+      "operation_count": 1255,
+      "memory_bytes": 10052
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 500,
+      "trial": 3,
+      "execution_time_ms": 0.0197,
+      "visited_nodes": 498,
+      "expanded_nodes": 618,
+      "operation_count": 1255,
+      "memory_bytes": 10052
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 500,
+      "trial": 4,
+      "execution_time_ms": 0.0185,
+      "visited_nodes": 498,
+      "expanded_nodes": 618,
+      "operation_count": 1255,
+      "memory_bytes": 10052
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 500,
+      "trial": 5,
+      "execution_time_ms": 0.0175,
+      "visited_nodes": 498,
+      "expanded_nodes": 618,
+      "operation_count": 1255,
+      "memory_bytes": 10052
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 500,
+      "trial": 6,
+      "execution_time_ms": 0.0175,
+      "visited_nodes": 498,
+      "expanded_nodes": 618,
+      "operation_count": 1255,
+      "memory_bytes": 10052
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 500,
+      "trial": 7,
+      "execution_time_ms": 0.0173,
+      "visited_nodes": 498,
+      "expanded_nodes": 618,
+      "operation_count": 1255,
+      "memory_bytes": 10052
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 500,
+      "trial": 8,
+      "execution_time_ms": 0.0174,
+      "visited_nodes": 498,
+      "expanded_nodes": 618,
+      "operation_count": 1255,
+      "memory_bytes": 10052
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 500,
+      "trial": 9,
+      "execution_time_ms": 0.0173,
+      "visited_nodes": 498,
+      "expanded_nodes": 618,
+      "operation_count": 1255,
+      "memory_bytes": 10052
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 500,
+      "trial": 10,
+      "execution_time_ms": 0.0178,
+      "visited_nodes": 498,
+      "expanded_nodes": 618,
+      "operation_count": 1255,
+      "memory_bytes": 10052
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 500,
+      "trial": 1,
+      "execution_time_ms": 0.0236,
+      "visited_nodes": 202,
+      "expanded_nodes": 234,
+      "operation_count": 589,
+      "memory_bytes": 10468
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 500,
+      "trial": 2,
+      "execution_time_ms": 0.0134,
+      "visited_nodes": 202,
+      "expanded_nodes": 234,
+      "operation_count": 589,
+      "memory_bytes": 10468
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 500,
+      "trial": 3,
+      "execution_time_ms": 0.0116,
+      "visited_nodes": 202,
+      "expanded_nodes": 234,
+      "operation_count": 589,
+      "memory_bytes": 10468
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 500,
+      "trial": 4,
+      "execution_time_ms": 0.0113,
+      "visited_nodes": 202,
+      "expanded_nodes": 234,
+      "operation_count": 589,
+      "memory_bytes": 10468
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 500,
+      "trial": 5,
+      "execution_time_ms": 0.0113,
+      "visited_nodes": 202,
+      "expanded_nodes": 234,
+      "operation_count": 589,
+      "memory_bytes": 10468
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 500,
+      "trial": 6,
+      "execution_time_ms": 0.0111,
+      "visited_nodes": 202,
+      "expanded_nodes": 234,
+      "operation_count": 589,
+      "memory_bytes": 10468
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 500,
+      "trial": 7,
+      "execution_time_ms": 0.0114,
+      "visited_nodes": 202,
+      "expanded_nodes": 234,
+      "operation_count": 589,
+      "memory_bytes": 10468
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 500,
+      "trial": 8,
+      "execution_time_ms": 0.0114,
+      "visited_nodes": 202,
+      "expanded_nodes": 234,
+      "operation_count": 589,
+      "memory_bytes": 10468
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 500,
+      "trial": 9,
+      "execution_time_ms": 0.0109,
+      "visited_nodes": 202,
+      "expanded_nodes": 234,
+      "operation_count": 589,
+      "memory_bytes": 10468
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 500,
+      "trial": 10,
+      "execution_time_ms": 0.0109,
+      "visited_nodes": 202,
+      "expanded_nodes": 234,
+      "operation_count": 589,
+      "memory_bytes": 10468
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 500,
+      "trial": 1,
+      "execution_time_ms": 0.0046,
+      "visited_nodes": 247,
+      "expanded_nodes": 153,
+      "operation_count": 618,
+      "memory_bytes": 4876
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 500,
+      "trial": 2,
+      "execution_time_ms": 0.003,
+      "visited_nodes": 247,
+      "expanded_nodes": 153,
+      "operation_count": 618,
+      "memory_bytes": 4876
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 500,
+      "trial": 3,
+      "execution_time_ms": 0.0026,
+      "visited_nodes": 247,
+      "expanded_nodes": 153,
+      "operation_count": 618,
+      "memory_bytes": 4876
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 500,
+      "trial": 4,
+      "execution_time_ms": 0.0027,
+      "visited_nodes": 247,
+      "expanded_nodes": 153,
+      "operation_count": 618,
+      "memory_bytes": 4876
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 500,
+      "trial": 5,
+      "execution_time_ms": 0.0027,
+      "visited_nodes": 247,
+      "expanded_nodes": 153,
+      "operation_count": 618,
+      "memory_bytes": 4876
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 500,
+      "trial": 6,
+      "execution_time_ms": 0.0027,
+      "visited_nodes": 247,
+      "expanded_nodes": 153,
+      "operation_count": 618,
+      "memory_bytes": 4876
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 500,
+      "trial": 7,
+      "execution_time_ms": 0.0026,
+      "visited_nodes": 247,
+      "expanded_nodes": 153,
+      "operation_count": 618,
+      "memory_bytes": 4876
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 500,
+      "trial": 8,
+      "execution_time_ms": 0.0026,
+      "visited_nodes": 247,
+      "expanded_nodes": 153,
+      "operation_count": 618,
+      "memory_bytes": 4876
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 500,
+      "trial": 9,
+      "execution_time_ms": 0.0026,
+      "visited_nodes": 247,
+      "expanded_nodes": 153,
+      "operation_count": 618,
+      "memory_bytes": 4876
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 500,
+      "trial": 10,
+      "execution_time_ms": 0.0026,
+      "visited_nodes": 247,
+      "expanded_nodes": 153,
+      "operation_count": 618,
+      "memory_bytes": 4876
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 1000,
+      "trial": 1,
+      "execution_time_ms": 0.0764,
+      "visited_nodes": 1000,
+      "expanded_nodes": 1245,
+      "operation_count": 2529,
+      "memory_bytes": 19112
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 1000,
+      "trial": 2,
+      "execution_time_ms": 0.0615,
+      "visited_nodes": 1000,
+      "expanded_nodes": 1245,
+      "operation_count": 2529,
+      "memory_bytes": 19112
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 1000,
+      "trial": 3,
+      "execution_time_ms": 0.0519,
+      "visited_nodes": 1000,
+      "expanded_nodes": 1245,
+      "operation_count": 2529,
+      "memory_bytes": 19112
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 1000,
+      "trial": 4,
+      "execution_time_ms": 0.0443,
+      "visited_nodes": 1000,
+      "expanded_nodes": 1245,
+      "operation_count": 2529,
+      "memory_bytes": 19112
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 1000,
+      "trial": 5,
+      "execution_time_ms": 0.0398,
+      "visited_nodes": 1000,
+      "expanded_nodes": 1245,
+      "operation_count": 2529,
+      "memory_bytes": 19112
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 1000,
+      "trial": 6,
+      "execution_time_ms": 0.0375,
+      "visited_nodes": 1000,
+      "expanded_nodes": 1245,
+      "operation_count": 2529,
+      "memory_bytes": 19112
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 1000,
+      "trial": 7,
+      "execution_time_ms": 0.0367,
+      "visited_nodes": 1000,
+      "expanded_nodes": 1245,
+      "operation_count": 2529,
+      "memory_bytes": 19112
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 1000,
+      "trial": 8,
+      "execution_time_ms": 0.0367,
+      "visited_nodes": 1000,
+      "expanded_nodes": 1245,
+      "operation_count": 2529,
+      "memory_bytes": 19112
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 1000,
+      "trial": 9,
+      "execution_time_ms": 0.0365,
+      "visited_nodes": 1000,
+      "expanded_nodes": 1245,
+      "operation_count": 2529,
+      "memory_bytes": 19112
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 1000,
+      "trial": 10,
+      "execution_time_ms": 0.0362,
+      "visited_nodes": 1000,
+      "expanded_nodes": 1245,
+      "operation_count": 2529,
+      "memory_bytes": 19112
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 1000,
+      "trial": 1,
+      "execution_time_ms": 0.0676,
+      "visited_nodes": 674,
+      "expanded_nodes": 860,
+      "operation_count": 1930,
+      "memory_bytes": 20472
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 1000,
+      "trial": 2,
+      "execution_time_ms": 0.0556,
+      "visited_nodes": 674,
+      "expanded_nodes": 860,
+      "operation_count": 1930,
+      "memory_bytes": 20472
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 1000,
+      "trial": 3,
+      "execution_time_ms": 0.0474,
+      "visited_nodes": 674,
+      "expanded_nodes": 860,
+      "operation_count": 1930,
+      "memory_bytes": 20472
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 1000,
+      "trial": 4,
+      "execution_time_ms": 0.0422,
+      "visited_nodes": 674,
+      "expanded_nodes": 860,
+      "operation_count": 1930,
+      "memory_bytes": 20472
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 1000,
+      "trial": 5,
+      "execution_time_ms": 0.0387,
+      "visited_nodes": 674,
+      "expanded_nodes": 860,
+      "operation_count": 1930,
+      "memory_bytes": 20472
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 1000,
+      "trial": 6,
+      "execution_time_ms": 0.0369,
+      "visited_nodes": 674,
+      "expanded_nodes": 860,
+      "operation_count": 1930,
+      "memory_bytes": 20472
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 1000,
+      "trial": 7,
+      "execution_time_ms": 0.0359,
+      "visited_nodes": 674,
+      "expanded_nodes": 860,
+      "operation_count": 1930,
+      "memory_bytes": 20472
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 1000,
+      "trial": 8,
+      "execution_time_ms": 0.0357,
+      "visited_nodes": 674,
+      "expanded_nodes": 860,
+      "operation_count": 1930,
+      "memory_bytes": 20472
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 1000,
+      "trial": 9,
+      "execution_time_ms": 0.0352,
+      "visited_nodes": 674,
+      "expanded_nodes": 860,
+      "operation_count": 1930,
+      "memory_bytes": 20472
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 1000,
+      "trial": 10,
+      "execution_time_ms": 0.0354,
+      "visited_nodes": 674,
+      "expanded_nodes": 860,
+      "operation_count": 1930,
+      "memory_bytes": 20472
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 1000,
+      "trial": 1,
+      "execution_time_ms": 0.0059,
+      "visited_nodes": 441,
+      "expanded_nodes": 281,
+      "operation_count": 1147,
+      "memory_bytes": 9648
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 1000,
+      "trial": 2,
+      "execution_time_ms": 0.005,
+      "visited_nodes": 441,
+      "expanded_nodes": 281,
+      "operation_count": 1147,
+      "memory_bytes": 9648
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 1000,
+      "trial": 3,
+      "execution_time_ms": 0.0049,
+      "visited_nodes": 441,
+      "expanded_nodes": 281,
+      "operation_count": 1147,
+      "memory_bytes": 9648
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 1000,
+      "trial": 4,
+      "execution_time_ms": 0.0048,
+      "visited_nodes": 441,
+      "expanded_nodes": 281,
+      "operation_count": 1147,
+      "memory_bytes": 9648
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 1000,
+      "trial": 5,
+      "execution_time_ms": 0.0048,
+      "visited_nodes": 441,
+      "expanded_nodes": 281,
+      "operation_count": 1147,
+      "memory_bytes": 9648
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 1000,
+      "trial": 6,
+      "execution_time_ms": 0.0048,
+      "visited_nodes": 441,
+      "expanded_nodes": 281,
+      "operation_count": 1147,
+      "memory_bytes": 9648
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 1000,
+      "trial": 7,
+      "execution_time_ms": 0.0047,
+      "visited_nodes": 441,
+      "expanded_nodes": 281,
+      "operation_count": 1147,
+      "memory_bytes": 9648
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 1000,
+      "trial": 8,
+      "execution_time_ms": 0.0047,
+      "visited_nodes": 441,
+      "expanded_nodes": 281,
+      "operation_count": 1147,
+      "memory_bytes": 9648
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 1000,
+      "trial": 9,
+      "execution_time_ms": 0.0047,
+      "visited_nodes": 441,
+      "expanded_nodes": 281,
+      "operation_count": 1147,
+      "memory_bytes": 9648
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 1000,
+      "trial": 10,
+      "execution_time_ms": 0.005,
+      "visited_nodes": 441,
+      "expanded_nodes": 281,
+      "operation_count": 1147,
+      "memory_bytes": 9648
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 5000,
+      "trial": 1,
+      "execution_time_ms": 0.7825,
+      "visited_nodes": 4999,
+      "expanded_nodes": 6330,
+      "operation_count": 12886,
+      "memory_bytes": 93304
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 5000,
+      "trial": 2,
+      "execution_time_ms": 0.9543,
+      "visited_nodes": 4999,
+      "expanded_nodes": 6330,
+      "operation_count": 12886,
+      "memory_bytes": 93304
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 5000,
+      "trial": 3,
+      "execution_time_ms": 0.7157,
+      "visited_nodes": 4999,
+      "expanded_nodes": 6330,
+      "operation_count": 12886,
+      "memory_bytes": 93304
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 5000,
+      "trial": 4,
+      "execution_time_ms": 0.5696,
+      "visited_nodes": 4999,
+      "expanded_nodes": 6330,
+      "operation_count": 12886,
+      "memory_bytes": 93304
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 5000,
+      "trial": 5,
+      "execution_time_ms": 0.603,
+      "visited_nodes": 4999,
+      "expanded_nodes": 6330,
+      "operation_count": 12886,
+      "memory_bytes": 93304
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 5000,
+      "trial": 6,
+      "execution_time_ms": 0.6431,
+      "visited_nodes": 4999,
+      "expanded_nodes": 6330,
+      "operation_count": 12886,
+      "memory_bytes": 93304
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 5000,
+      "trial": 7,
+      "execution_time_ms": 0.8041,
+      "visited_nodes": 4999,
+      "expanded_nodes": 6330,
+      "operation_count": 12886,
+      "memory_bytes": 93304
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 5000,
+      "trial": 8,
+      "execution_time_ms": 0.7107,
+      "visited_nodes": 4999,
+      "expanded_nodes": 6330,
+      "operation_count": 12886,
+      "memory_bytes": 93304
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 5000,
+      "trial": 9,
+      "execution_time_ms": 0.5576,
+      "visited_nodes": 4999,
+      "expanded_nodes": 6330,
+      "operation_count": 12886,
+      "memory_bytes": 93304
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 5000,
+      "trial": 10,
+      "execution_time_ms": 0.5864,
+      "visited_nodes": 4999,
+      "expanded_nodes": 6330,
+      "operation_count": 12886,
+      "memory_bytes": 93304
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 5000,
+      "trial": 1,
+      "execution_time_ms": 0.4044,
+      "visited_nodes": 2032,
+      "expanded_nodes": 2665,
+      "operation_count": 5951,
+      "memory_bytes": 94984
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 5000,
+      "trial": 2,
+      "execution_time_ms": 0.3741,
+      "visited_nodes": 2032,
+      "expanded_nodes": 2665,
+      "operation_count": 5951,
+      "memory_bytes": 94984
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 5000,
+      "trial": 3,
+      "execution_time_ms": 0.388,
+      "visited_nodes": 2032,
+      "expanded_nodes": 2665,
+      "operation_count": 5951,
+      "memory_bytes": 94984
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 5000,
+      "trial": 4,
+      "execution_time_ms": 0.3143,
+      "visited_nodes": 2032,
+      "expanded_nodes": 2665,
+      "operation_count": 5951,
+      "memory_bytes": 94984
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 5000,
+      "trial": 5,
+      "execution_time_ms": 0.3149,
+      "visited_nodes": 2032,
+      "expanded_nodes": 2665,
+      "operation_count": 5951,
+      "memory_bytes": 94984
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 5000,
+      "trial": 6,
+      "execution_time_ms": 0.3179,
+      "visited_nodes": 2032,
+      "expanded_nodes": 2665,
+      "operation_count": 5951,
+      "memory_bytes": 94984
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 5000,
+      "trial": 7,
+      "execution_time_ms": 0.2941,
+      "visited_nodes": 2032,
+      "expanded_nodes": 2665,
+      "operation_count": 5951,
+      "memory_bytes": 94984
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 5000,
+      "trial": 8,
+      "execution_time_ms": 0.2958,
+      "visited_nodes": 2032,
+      "expanded_nodes": 2665,
+      "operation_count": 5951,
+      "memory_bytes": 94984
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 5000,
+      "trial": 9,
+      "execution_time_ms": 0.321,
+      "visited_nodes": 2032,
+      "expanded_nodes": 2665,
+      "operation_count": 5951,
+      "memory_bytes": 94984
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 5000,
+      "trial": 10,
+      "execution_time_ms": 0.2787,
+      "visited_nodes": 2032,
+      "expanded_nodes": 2665,
+      "operation_count": 5951,
+      "memory_bytes": 94984
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 5000,
+      "trial": 1,
+      "execution_time_ms": 0.0537,
+      "visited_nodes": 2401,
+      "expanded_nodes": 1524,
+      "operation_count": 6411,
+      "memory_bytes": 48528
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 5000,
+      "trial": 2,
+      "execution_time_ms": 0.0469,
+      "visited_nodes": 2401,
+      "expanded_nodes": 1524,
+      "operation_count": 6411,
+      "memory_bytes": 48528
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 5000,
+      "trial": 3,
+      "execution_time_ms": 0.0448,
+      "visited_nodes": 2401,
+      "expanded_nodes": 1524,
+      "operation_count": 6411,
+      "memory_bytes": 48528
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 5000,
+      "trial": 4,
+      "execution_time_ms": 0.0436,
+      "visited_nodes": 2401,
+      "expanded_nodes": 1524,
+      "operation_count": 6411,
+      "memory_bytes": 48528
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 5000,
+      "trial": 5,
+      "execution_time_ms": 0.0435,
+      "visited_nodes": 2401,
+      "expanded_nodes": 1524,
+      "operation_count": 6411,
+      "memory_bytes": 48528
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 5000,
+      "trial": 6,
+      "execution_time_ms": 0.0431,
+      "visited_nodes": 2401,
+      "expanded_nodes": 1524,
+      "operation_count": 6411,
+      "memory_bytes": 48528
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 5000,
+      "trial": 7,
+      "execution_time_ms": 0.043,
+      "visited_nodes": 2401,
+      "expanded_nodes": 1524,
+      "operation_count": 6411,
+      "memory_bytes": 48528
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 5000,
+      "trial": 8,
+      "execution_time_ms": 0.0431,
+      "visited_nodes": 2401,
+      "expanded_nodes": 1524,
+      "operation_count": 6411,
+      "memory_bytes": 48528
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 5000,
+      "trial": 9,
+      "execution_time_ms": 0.0437,
+      "visited_nodes": 2401,
+      "expanded_nodes": 1524,
+      "operation_count": 6411,
+      "memory_bytes": 48528
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 5000,
+      "trial": 10,
+      "execution_time_ms": 0.0439,
+      "visited_nodes": 2401,
+      "expanded_nodes": 1524,
+      "operation_count": 6411,
+      "memory_bytes": 48528
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 10000,
+      "trial": 1,
+      "execution_time_ms": 1.7192,
+      "visited_nodes": 10000,
+      "expanded_nodes": 12705,
+      "operation_count": 25814,
+      "memory_bytes": 185712
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 10000,
+      "trial": 2,
+      "execution_time_ms": 1.7892,
+      "visited_nodes": 10000,
+      "expanded_nodes": 12705,
+      "operation_count": 25814,
+      "memory_bytes": 185712
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 10000,
+      "trial": 3,
+      "execution_time_ms": 1.9138,
+      "visited_nodes": 10000,
+      "expanded_nodes": 12705,
+      "operation_count": 25814,
+      "memory_bytes": 185712
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 10000,
+      "trial": 4,
+      "execution_time_ms": 1.5604,
+      "visited_nodes": 10000,
+      "expanded_nodes": 12705,
+      "operation_count": 25814,
+      "memory_bytes": 185712
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 10000,
+      "trial": 5,
+      "execution_time_ms": 1.3463,
+      "visited_nodes": 10000,
+      "expanded_nodes": 12705,
+      "operation_count": 25814,
+      "memory_bytes": 185712
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 10000,
+      "trial": 6,
+      "execution_time_ms": 1.3287,
+      "visited_nodes": 10000,
+      "expanded_nodes": 12705,
+      "operation_count": 25814,
+      "memory_bytes": 185712
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 10000,
+      "trial": 7,
+      "execution_time_ms": 2.1471,
+      "visited_nodes": 10000,
+      "expanded_nodes": 12705,
+      "operation_count": 25814,
+      "memory_bytes": 185712
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 10000,
+      "trial": 8,
+      "execution_time_ms": 1.8469,
+      "visited_nodes": 10000,
+      "expanded_nodes": 12705,
+      "operation_count": 25814,
+      "memory_bytes": 185712
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 10000,
+      "trial": 9,
+      "execution_time_ms": 1.3596,
+      "visited_nodes": 10000,
+      "expanded_nodes": 12705,
+      "operation_count": 25814,
+      "memory_bytes": 185712
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 10000,
+      "trial": 10,
+      "execution_time_ms": 1.8982,
+      "visited_nodes": 10000,
+      "expanded_nodes": 12705,
+      "operation_count": 25814,
+      "memory_bytes": 185712
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 10000,
+      "trial": 1,
+      "execution_time_ms": 0.8711,
+      "visited_nodes": 4351,
+      "expanded_nodes": 5679,
+      "operation_count": 12562,
+      "memory_bytes": 189376
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 10000,
+      "trial": 2,
+      "execution_time_ms": 0.691,
+      "visited_nodes": 4351,
+      "expanded_nodes": 5679,
+      "operation_count": 12562,
+      "memory_bytes": 189376
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 10000,
+      "trial": 3,
+      "execution_time_ms": 0.7096,
+      "visited_nodes": 4351,
+      "expanded_nodes": 5679,
+      "operation_count": 12562,
+      "memory_bytes": 189376
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 10000,
+      "trial": 4,
+      "execution_time_ms": 1.005,
+      "visited_nodes": 4351,
+      "expanded_nodes": 5679,
+      "operation_count": 12562,
+      "memory_bytes": 189376
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 10000,
+      "trial": 5,
+      "execution_time_ms": 1.0609,
+      "visited_nodes": 4351,
+      "expanded_nodes": 5679,
+      "operation_count": 12562,
+      "memory_bytes": 189376
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 10000,
+      "trial": 6,
+      "execution_time_ms": 1.5501,
+      "visited_nodes": 4351,
+      "expanded_nodes": 5679,
+      "operation_count": 12562,
+      "memory_bytes": 189376
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 10000,
+      "trial": 7,
+      "execution_time_ms": 2.0762,
+      "visited_nodes": 4351,
+      "expanded_nodes": 5679,
+      "operation_count": 12562,
+      "memory_bytes": 189376
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 10000,
+      "trial": 8,
+      "execution_time_ms": 1.3068,
+      "visited_nodes": 4351,
+      "expanded_nodes": 5679,
+      "operation_count": 12562,
+      "memory_bytes": 189376
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 10000,
+      "trial": 9,
+      "execution_time_ms": 1.128,
+      "visited_nodes": 4351,
+      "expanded_nodes": 5679,
+      "operation_count": 12562,
+      "memory_bytes": 189376
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 10000,
+      "trial": 10,
+      "execution_time_ms": 1.1421,
+      "visited_nodes": 4351,
+      "expanded_nodes": 5679,
+      "operation_count": 12562,
+      "memory_bytes": 189376
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 10000,
+      "trial": 1,
+      "execution_time_ms": 0.9412,
+      "visited_nodes": 9431,
+      "expanded_nodes": 8185,
+      "operation_count": 34327,
+      "memory_bytes": 98968
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 10000,
+      "trial": 2,
+      "execution_time_ms": 0.6735,
+      "visited_nodes": 9431,
+      "expanded_nodes": 8185,
+      "operation_count": 34327,
+      "memory_bytes": 98968
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 10000,
+      "trial": 3,
+      "execution_time_ms": 0.5039,
+      "visited_nodes": 9431,
+      "expanded_nodes": 8185,
+      "operation_count": 34327,
+      "memory_bytes": 98968
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 10000,
+      "trial": 4,
+      "execution_time_ms": 0.3616,
+      "visited_nodes": 9431,
+      "expanded_nodes": 8185,
+      "operation_count": 34327,
+      "memory_bytes": 98968
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 10000,
+      "trial": 5,
+      "execution_time_ms": 0.2688,
+      "visited_nodes": 9431,
+      "expanded_nodes": 8185,
+      "operation_count": 34327,
+      "memory_bytes": 98968
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 10000,
+      "trial": 6,
+      "execution_time_ms": 0.3294,
+      "visited_nodes": 9431,
+      "expanded_nodes": 8185,
+      "operation_count": 34327,
+      "memory_bytes": 98968
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 10000,
+      "trial": 7,
+      "execution_time_ms": 0.4068,
+      "visited_nodes": 9431,
+      "expanded_nodes": 8185,
+      "operation_count": 34327,
+      "memory_bytes": 98968
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 10000,
+      "trial": 8,
+      "execution_time_ms": 0.3388,
+      "visited_nodes": 9431,
+      "expanded_nodes": 8185,
+      "operation_count": 34327,
+      "memory_bytes": 98968
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 10000,
+      "trial": 9,
+      "execution_time_ms": 0.5312,
+      "visited_nodes": 9431,
+      "expanded_nodes": 8185,
+      "operation_count": 34327,
+      "memory_bytes": 98968
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 10000,
+      "trial": 10,
+      "execution_time_ms": 0.6262,
+      "visited_nodes": 9431,
+      "expanded_nodes": 8185,
+      "operation_count": 34327,
+      "memory_bytes": 98968
+    }
+  ],
+  "summary": [
+    {
+      "algorithm": "dijkstra",
+      "node_count": 50,
+      "mean_time_ms": 0.0027400000000000002,
+      "std_time_ms": 0.0026592396574125383,
+      "median_time_ms": 0.00165,
+      "mean_visited": 49.0,
+      "mean_ops": 109.0,
+      "mean_memory_bytes": 1042.0
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 50,
+      "mean_time_ms": 0.0021,
+      "std_time_ms": 0.0005416025603090641,
+      "median_time_ms": 0.0019,
+      "mean_visited": 41.0,
+      "mean_ops": 101.0,
+      "mean_memory_bytes": 1106.0
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 50,
+      "mean_time_ms": 0.00089,
+      "std_time_ms": 0.00027668674625929514,
+      "median_time_ms": 0.0008,
+      "mean_visited": 49.0,
+      "mean_ops": 168.0,
+      "mean_memory_bytes": 498.0
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 50,
+      "mean_time_ms": 0.08235,
+      "std_time_ms": 0.005378609898890644,
+      "median_time_ms": 0.08085,
+      "mean_visited": 50.0,
+      "mean_ops": 82300.0,
+      "mean_memory_bytes": 30000.0
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 100,
+      "mean_time_ms": 0.0035900000000000003,
+      "std_time_ms": 0.00035103022978402043,
+      "median_time_ms": 0.0035,
+      "mean_visited": 99.0,
+      "mean_ops": 248.0,
+      "mean_memory_bytes": 2100.0
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 100,
+      "mean_time_ms": 0.0031799999999999997,
+      "std_time_ms": 0.00030110906108363244,
+      "median_time_ms": 0.0031,
+      "mean_visited": 56.0,
+      "mean_ops": 162.0,
+      "mean_memory_bytes": 2244.0
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 100,
+      "mean_time_ms": 0.0006699999999999999,
+      "std_time_ms": 0.0000823272602348565,
+      "median_time_ms": 0.00065,
+      "mean_visited": 53.0,
+      "mean_ops": 132.0,
+      "mean_memory_bytes": 972.0
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 100,
+      "mean_time_ms": 0.5860399999999999,
+      "std_time_ms": 0.011876606324105282,
+      "median_time_ms": 0.5887,
+      "mean_visited": 100.0,
+      "mean_ops": 615600.0,
+      "mean_memory_bytes": 120000.0
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 200,
+      "mean_time_ms": 0.006649999999999999,
+      "std_time_ms": 0.0007321960878829599,
+      "median_time_ms": 0.0064,
+      "mean_visited": 182.0,
+      "mean_ops": 455.0,
+      "mean_memory_bytes": 4056.0
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 200,
+      "mean_time_ms": 0.0018699999999999997,
+      "std_time_ms": 0.00009486832980505137,
+      "median_time_ms": 0.00185,
+      "mean_visited": 28.0,
+      "mean_ops": 90.0,
+      "mean_memory_bytes": 3832.0
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 200,
+      "mean_time_ms": 0.00071,
+      "std_time_ms": 0.00008755950357709136,
+      "median_time_ms": 0.0007,
+      "mean_visited": 61.0,
+      "mean_ops": 130.0,
+      "mean_memory_bytes": 1908.0
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 200,
+      "mean_time_ms": 4.19756,
+      "std_time_ms": 0.17589397816740512,
+      "median_time_ms": 4.1281,
+      "mean_visited": 200.0,
+      "mean_ops": 4810000.0,
+      "mean_memory_bytes": 480000.0
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 300,
+      "mean_time_ms": 0.017689999999999997,
+      "std_time_ms": 0.01642758181974585,
+      "median_time_ms": 0.01125,
+      "mean_visited": 300.0,
+      "mean_ops": 782.0,
+      "mean_memory_bytes": 6076.0
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 300,
+      "mean_time_ms": 0.01654,
+      "std_time_ms": 0.004211676889579995,
+      "median_time_ms": 0.01515,
+      "mean_visited": 274.0,
+      "mean_ops": 757.0,
+      "mean_memory_bytes": 6236.0
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 300,
+      "mean_time_ms": 0.005379999999999999,
+      "std_time_ms": 0.0009829660330968834,
+      "median_time_ms": 0.0051,
+      "mean_visited": 300.0,
+      "mean_ops": 1185.0,
+      "mean_memory_bytes": 2948.0
+    },
+    {
+      "algorithm": "floyd_warshall",
+      "node_count": 300,
+      "mean_time_ms": 13.89154,
+      "std_time_ms": 0.6380620732603789,
+      "median_time_ms": 13.707799999999999,
+      "mean_visited": 300.0,
+      "mean_ops": 15620400.0,
+      "mean_memory_bytes": 1080000.0
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 500,
+      "mean_time_ms": 0.021130000000000003,
+      "std_time_ms": 0.008064607175113297,
+      "median_time_ms": 0.01765,
+      "mean_visited": 498.0,
+      "mean_ops": 1255.0,
+      "mean_memory_bytes": 10052.0
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 500,
+      "mean_time_ms": 0.012689999999999998,
+      "std_time_ms": 0.0038994159106774495,
+      "median_time_ms": 0.011349999999999999,
+      "mean_visited": 202.0,
+      "mean_ops": 589.0,
+      "mean_memory_bytes": 10468.0
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 500,
+      "mean_time_ms": 0.0028699999999999997,
+      "std_time_ms": 0.0006201254353399443,
+      "median_time_ms": 0.00265,
+      "mean_visited": 247.0,
+      "mean_ops": 618.0,
+      "mean_memory_bytes": 4876.0
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 1000,
+      "mean_time_ms": 0.04575,
+      "std_time_ms": 0.013627769850973822,
+      "median_time_ms": 0.038650000000000004,
+      "mean_visited": 1000.0,
+      "mean_ops": 2529.0,
+      "mean_memory_bytes": 19112.0
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 1000,
+      "mean_time_ms": 0.04306,
+      "std_time_ms": 0.010862187215801017,
+      "median_time_ms": 0.0378,
+      "mean_visited": 674.0,
+      "mean_ops": 1930.0,
+      "mean_memory_bytes": 20472.0
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 1000,
+      "mean_time_ms": 0.00493,
+      "std_time_ms": 0.0003591656999213594,
+      "median_time_ms": 0.0048,
+      "mean_visited": 441.0,
+      "mean_ops": 1147.0,
+      "mean_memory_bytes": 9648.0
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 5000,
+      "mean_time_ms": 0.6927000000000001,
+      "std_time_ms": 0.12691778616271418,
+      "median_time_ms": 0.6769000000000001,
+      "mean_visited": 4999.0,
+      "mean_ops": 12886.0,
+      "mean_memory_bytes": 93304.0
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 5000,
+      "mean_time_ms": 0.33032,
+      "std_time_ms": 0.04299250063803117,
+      "median_time_ms": 0.3164,
+      "mean_visited": 2032.0,
+      "mean_ops": 5951.0,
+      "mean_memory_bytes": 94984.0
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 5000,
+      "mean_time_ms": 0.04492999999999999,
+      "std_time_ms": 0.003293444667483845,
+      "median_time_ms": 0.04365,
+      "mean_visited": 2401.0,
+      "mean_ops": 6411.0,
+      "mean_memory_bytes": 48528.0
+    },
+    {
+      "algorithm": "dijkstra",
+      "node_count": 10000,
+      "mean_time_ms": 1.6909399999999999,
+      "std_time_ms": 0.28132698334065925,
+      "median_time_ms": 1.7542,
+      "mean_visited": 10000.0,
+      "mean_ops": 25814.0,
+      "mean_memory_bytes": 185712.0
+    },
+    {
+      "algorithm": "astar",
+      "node_count": 10000,
+      "mean_time_ms": 1.15408,
+      "std_time_ms": 0.4155685283774239,
+      "median_time_ms": 1.09445,
+      "mean_visited": 4351.0,
+      "mean_ops": 12562.0,
+      "mean_memory_bytes": 189376.0
+    },
+    {
+      "algorithm": "bfs",
+      "node_count": 10000,
+      "mean_time_ms": 0.49813999999999997,
+      "std_time_ms": 0.20494558193714632,
+      "median_time_ms": 0.45535000000000003,
+      "mean_visited": 9431.0,
+      "mean_ops": 34327.0,
+      "mean_memory_bytes": 98968.0
+    }
+  ],
+  "machine_info": {
+    "os": "Windows 11",
+    "architecture": "AMD64",
+    "processor": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+    "cpu_count": 16,
+    "python_version": "3.12.10",
+    "compiler": "16.2.0",
+    "cxx_standard": 201703,
+    "optimization": "-O2",
+    "cpu_model": "AMD Ryzen 7 7435HS",
+    "compiler_flags": "-std=c++17 -O2 -Wall -Wextra",
+    "seed": 42,
+    "trials_measured": 10,
+    "warmup_discarded": true,
+    "recorded_at_utc": "2026-11-29T07:22:59.390473+00:00"
+  }
+}

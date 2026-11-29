@@ -1,0 +1,121 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "resqroute/contracts/graph.schema.json",
+  "title": "CityGraph",
+  "description": "The in-memory city graph shared across the backend session. Frozen in Phase 0.",
+  "type": "object",
+  "required": ["node_count", "edge_count", "nodes", "edges", "seed", "generated_at"],
+  "additionalProperties": false,
+  "properties": {
+    "node_count": {
+      "type": "integer",
+      "minimum": 2,
+      "description": "Total number of intersection nodes."
+    },
+    "edge_count": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Total number of directed road edges."
+    },
+    "seed": {
+      "type": "integer",
+      "description": "RNG seed used to generate this graph. Required for reproducibility."
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 UTC timestamp of when the graph was generated."
+    },
+    "nodes": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/Node" }
+    },
+    "edges": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/Edge" }
+    },
+    "meta": {
+      "type": "object",
+      "description": "Optional generation metadata (grid rows/cols, density, etc.).",
+      "additionalProperties": true
+    }
+  },
+  "definitions": {
+    "Node": {
+      "type": "object",
+      "required": ["id", "x", "y", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "0-based node index used in all algorithm calls."
+        },
+        "x": {
+          "type": "number",
+          "description": "Normalised x coordinate [0.0, 1.0] for rendering. Scaled to km in the engine."
+        },
+        "y": {
+          "type": "number",
+          "description": "Normalised y coordinate [0.0, 1.0]."
+        },
+        "label": {
+          "type": "string",
+          "description": "Human-readable intersection name, e.g. 'N-042'."
+        }
+      }
+    },
+    "Edge": {
+      "type": "object",
+      "required": ["id", "source", "target", "distance_km", "speed_kmh", "travel_time_min", "bidirectional"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Unique edge index."
+        },
+        "source": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Source node id."
+        },
+        "target": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Target node id."
+        },
+        "distance_km": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Physical length of the road segment in kilometres."
+        },
+        "speed_kmh": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Base speed limit in km/h before any congestion multiplier."
+        },
+        "travel_time_min": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Base travel time in minutes = (distance_km / speed_kmh) * 60. This is the edge weight used by all weighted algorithms."
+        },
+        "bidirectional": {
+          "type": "boolean",
+          "description": "If true the graph generator also added the reverse directed edge."
+        },
+        "congestion_multiplier": {
+          "type": "number",
+          "minimum": 1.0,
+          "description": "Effective weight multiplier (>= 1.0). Default 1.0 = free-flow. Updated by /api/traffic/update.",
+          "default": 1.0
+        },
+        "blocked": {
+          "type": "boolean",
+          "description": "True means the edge is impassable. Set by /api/traffic/block.",
+          "default": false
+        }
+      }
+    }
+  }
+}

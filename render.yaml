@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: resqroute
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: RESQROUTE_SERVE_FRONTEND
+        value: "1"
+      - key: RESQROUTE_RESULTS_DIR
+        value: /tmp/resqroute_results

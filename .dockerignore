@@ -1,0 +1,12 @@
+# Exclude host build artifacts, virtualenvs, and dev dependencies from Docker context
+.git/
+algorithm-engine/build/
+backend/.venv/
+backend/.pytest_cache/
+**/__pycache__/
+**/*.pyc
+frontend/node_modules/
+frontend/dist/
+benchmarks/results/*.png
+.vscode/
+.idea/

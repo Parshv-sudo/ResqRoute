@@ -1,0 +1,23 @@
+# C++ build artifacts
+algorithm-engine/build/
+
+# Python
+backend/.venv/
+.pytest_cache/
+__pycache__/
+*.pyc
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# IDE
+.vscode/
+.idea/
+
+# Benchmark results (tracked via git since they're evidence)
+# benchmarks/results/ -- intentionally NOT gitignored
+
+# OS
+.DS_Store
+Thumbs.db

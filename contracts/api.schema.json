@@ -1,0 +1,218 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "resqroute/contracts/api.schema.json",
+  "title": "ResQRouteAPI",
+  "description": "HTTP REST API request and response schemas for all endpoints. Frozen in Phase 0.",
+
+  "definitions": {
+
+    "GraphGenerateRequest": {
+      "type": "object",
+      "required": ["node_count", "seed"],
+      "additionalProperties": false,
+      "properties": {
+        "node_count": { "type": "integer", "minimum": 2, "maximum": 10000 },
+        "seed":        { "type": "integer" },
+        "grid_rows":   { "type": "integer", "minimum": 2, "description": "Optional: force a grid topology." },
+        "grid_cols":   { "type": "integer", "minimum": 2 },
+        "density":     {
+          "type": "number", "minimum": 0.0, "maximum": 1.0,
+          "description": "Extra edge probability for non-grid connections (0 = pure grid, 1 = dense)."
+        }
+      }
+    },
+
+    "GraphGenerateResponse": {
+      "description": "Returns the full CityGraph (see graph.schema.json).",
+      "$ref": "graph.schema.json"
+    },
+
+    "TrafficUpdateRequest": {
+      "type": "object",
+      "required": ["edge_id", "congestion_multiplier"],
+      "additionalProperties": false,
+      "properties": {
+        "edge_id": { "type": "integer", "minimum": 0 },
+        "congestion_multiplier": {
+          "type": "number", "minimum": 1.0,
+          "description": ">=1.0. Use 1.0 to restore free-flow."
+        }
+      }
+    },
+
+    "TrafficBlockRequest": {
+      "type": "object",
+      "required": ["edge_id", "blocked"],
+      "additionalProperties": false,
+      "properties": {
+        "edge_id": { "type": "integer", "minimum": 0 },
+        "blocked": { "type": "boolean", "description": "true = block, false = restore." }
+      }
+    },
+
+    "TrafficUpdateResponse": {
+      "type": "object",
+      "required": ["success", "edge_id"],
+      "additionalProperties": false,
+      "properties": {
+        "success":               { "type": "boolean" },
+        "edge_id":               { "type": "integer" },
+        "congestion_multiplier": { "oneOf": [{ "type": "number" }, { "type": "null" }] },
+        "blocked":               { "oneOf": [{ "type": "boolean" }, { "type": "null" }] },
+        "error":                 { "oneOf": [{ "type": "string" }, { "type": "null" }] }
+      }
+    },
+
+    "RouteComputeRequest": {
+      "type": "object",
+      "required": ["algorithm", "source", "destination"],
+      "additionalProperties": false,
+      "properties": {
+        "algorithm": {
+          "type": "string",
+          "enum": ["dijkstra", "astar", "bfs", "floyd_warshall", "dstar_lite"],
+          "description": "bfs is explicitly labelled as an unweighted baseline."
+        },
+        "source":      { "type": "integer", "minimum": 0 },
+        "destination": { "type": "integer", "minimum": 0 }
+      }
+    },
+
+    "RouteComputeResponse": {
+      "description": "Single consistent schema for ALL algorithms. Nullable fields where a metric does not apply.",
+      "type": "object",
+      "required": [
+        "algorithm", "success",
+        "execution_time_ms", "visited_nodes", "expanded_nodes", "operation_count"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "algorithm":    { "type": "string", "enum": ["dijkstra", "astar", "bfs", "floyd_warshall", "dstar_lite"] },
+        "success":      { "type": "boolean" },
+        "is_baseline":  {
+          "type": "boolean",
+          "description": "True for BFS — signals the UI to display the disclaimer that BFS is not cost-optimal."
+        },
+        "path": {
+          "oneOf": [
+            { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+            { "type": "null" }
+          ]
+        },
+        "total_cost": {
+          "oneOf": [{ "type": "number" }, { "type": "null" }],
+          "description": "Optimal weighted cost in minutes. null for failed BFS (no meaningful cost)."
+        },
+        "path_distance_km": {
+          "oneOf": [{ "type": "number" }, { "type": "null" }],
+          "description": "Sum of physical distances along path in km."
+        },
+        "execution_time_ms": { "type": "number" },
+        "visited_nodes":     { "type": "integer" },
+        "expanded_nodes":    { "type": "integer" },
+        "operation_count":   { "type": "integer" },
+        "memory_bytes": {
+          "oneOf": [{ "type": "integer" }, { "type": "null" }]
+        },
+        "error": {
+          "oneOf": [{ "type": "string" }, { "type": "null" }],
+          "description": "Populated on failure. Never null and success=true simultaneously."
+        }
+      }
+    },
+
+    "BenchmarkRunRequest": {
+      "type": "object",
+      "required": ["algorithms", "graph_sizes", "trials", "seed"],
+      "additionalProperties": false,
+      "properties": {
+        "algorithms": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["dijkstra", "astar", "bfs", "floyd_warshall", "dstar_lite"] },
+          "minItems": 1
+        },
+        "graph_sizes": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 2 },
+          "minItems": 1
+        },
+        "trials": { "type": "integer", "minimum": 2, "maximum": 50 },
+        "seed":   { "type": "integer" }
+      }
+    },
+
+    "BenchmarkRunResponse": {
+      "description": "See engine_io.schema.json BenchmarkResponse for the full payload shape.",
+      "$ref": "engine_io.schema.json#/definitions/BenchmarkResponse"
+    },
+
+    "HealthResponse": {
+      "type": "object",
+      "required": ["status", "engine_available", "graph_loaded"],
+      "additionalProperties": false,
+      "properties": {
+        "status":           { "type": "string", "enum": ["ok", "degraded"] },
+        "engine_available": { "type": "boolean" },
+        "graph_loaded":     { "type": "boolean" },
+        "node_count":       { "oneOf": [{ "type": "integer" }, { "type": "null" }] },
+        "edge_count":       { "oneOf": [{ "type": "integer" }, { "type": "null" }] }
+      }
+    },
+
+    "ErrorResponse": {
+      "type": "object",
+      "required": ["detail"],
+      "properties": {
+        "detail": { "type": "string" }
+      }
+    },
+
+    "DispatchAssignRequest": {
+      "type": "object",
+      "required": ["ambulance_nodes", "incident_nodes"],
+      "additionalProperties": false,
+      "properties": {
+        "ambulance_nodes": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0 },
+          "minItems": 1,
+          "maxItems": 10
+        },
+        "incident_nodes": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0 },
+          "minItems": 1,
+          "maxItems": 10
+        },
+        "algorithm": {
+          "type": "string",
+          "enum": ["dijkstra", "astar", "dstar_lite"],
+          "default": "astar"
+        },
+        "strategy": {
+          "type": "string",
+          "enum": ["optimal", "greedy"],
+          "default": "optimal"
+        }
+      }
+    },
+
+    "DispatchAssignResponse": {
+      "description": "See engine_io.schema.json DispatchResponse for full shape.",
+      "type": "object",
+      "required": ["success", "algorithm", "strategy", "assignments", "unassigned_incidents", "execution_time_ms"],
+      "additionalProperties": false,
+      "properties": {
+        "success":                 { "type": "boolean" },
+        "algorithm":               { "type": "string", "enum": ["dijkstra", "astar", "dstar_lite"] },
+        "strategy":                { "type": "string", "enum": ["optimal", "greedy"] },
+        "assignments":             { "type": "array", "items": { "$ref": "engine_io.schema.json#/definitions/DispatchAssignment" } },
+        "unassigned_incidents":    { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+        "total_response_time_min": { "oneOf": [{ "type": "number" }, { "type": "null" }] },
+        "max_response_time_min":   { "oneOf": [{ "type": "number" }, { "type": "null" }] },
+        "execution_time_ms":       { "type": "number" },
+        "error":                   { "oneOf": [{ "type": "string" }, { "type": "null" }] }
+      }
+    }
+  }
+}
