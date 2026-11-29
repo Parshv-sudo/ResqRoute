@@ -271,6 +271,36 @@ export interface PuneTrafficStatusResponse {
   graph: CityGraph | null;
 }
 
+export interface PuneNearestHospitalsRequest {
+  lat?: number;
+  lon?: number;
+  label?: string;
+  source_node_id?: number;
+  algorithm?: Algorithm;
+}
+
+export interface PuneHospitalEta {
+  node_id: number;
+  label: string;
+  area: string;
+  lat: number;
+  lon: number;
+  reachable: boolean;
+  eta_min: number | null;
+  core_route_min: number | null;
+  distance_km: number | null;
+  straight_line_km: number;
+  path: number[] | null;
+  is_quickest: boolean;
+}
+
+export interface PuneNearestHospitalsResponse {
+  source: PuneSnapResponse;
+  algorithm: Algorithm;
+  quickest_hospital_id: number | null;
+  hospitals: PuneHospitalEta[];
+}
+
 export interface ResQRouteClient {
   health: () => Promise<HealthResponse>;
   generateGraph: (req: GraphGenerateRequest) => Promise<CityGraph>;
@@ -278,6 +308,9 @@ export interface ResQRouteClient {
   getCurrentGraph: () => Promise<CityGraph>;
   searchPuneLocations: (query: string) => Promise<PuneSearchResponse>;
   snapPuneCoordinate: (req: PuneSnapRequest) => Promise<PuneSnapResponse>;
+  findNearestPuneHospitals: (
+    req: PuneNearestHospitalsRequest
+  ) => Promise<PuneNearestHospitalsResponse>;
   computeRoute: (req: RouteComputeRequest) => Promise<RouteComputeResponse>;
   updateTraffic: (req: TrafficUpdateRequest) => Promise<TrafficUpdateResponse>;
   blockRoad: (req: TrafficBlockRequest) => Promise<TrafficUpdateResponse>;

@@ -88,9 +88,19 @@ function stitchPathCoordinates(
   return coords;
 }
 
-function interpolateAlongRoute(coords: LngLat[], tNormalized: number): LngLat | null {
+function computeHeadingDeg(p1: LngLat, p2: LngLat): number {
+  const dx = (p2[0] - p1[0]) * Math.cos((((p1[1] + p2[1]) * 0.5) * Math.PI) / 180);
+  const dy = -(p2[1] - p1[1]);
+  if (Math.hypot(dx, dy) < 1e-8) return 0;
+  return (Math.atan2(dy, dx) * 180) / Math.PI;
+}
+
+function interpolateAlongRoute(
+  coords: LngLat[],
+  tNormalized: number
+): { coord: LngLat; angleDeg: number } | null {
   if (coords.length === 0) return null;
-  if (coords.length === 1) return coords[0];
+  if (coords.length === 1) return { coord: coords[0], angleDeg: 0 };
   let total = 0;
   const segLens: number[] = [];
   for (let i = 0; i + 1 < coords.length; i++) {
@@ -100,7 +110,7 @@ function interpolateAlongRoute(coords: LngLat[], tNormalized: number): LngLat | 
     segLens.push(len);
     total += len;
   }
-  if (total <= 0) return coords[0];
+  if (total <= 0) return { coord: coords[0], angleDeg: 0 };
 
   const clamped = Math.min(1, Math.max(0, tNormalized));
   const target = clamped * total;
@@ -111,11 +121,18 @@ function interpolateAlongRoute(coords: LngLat[], tNormalized: number): LngLat | 
       const ratio = seg > 0 ? Math.min(1, Math.max(0, (target - acc) / seg)) : 0;
       const p1 = coords[i];
       const p2 = coords[i + 1];
-      return [p1[0] + (p2[0] - p1[0]) * ratio, p1[1] + (p2[1] - p1[1]) * ratio];
+      return {
+        coord: [p1[0] + (p2[0] - p1[0]) * ratio, p1[1] + (p2[1] - p1[1]) * ratio],
+        angleDeg: computeHeadingDeg(p1, p2),
+      };
     }
     acc += seg;
   }
-  return coords[coords.length - 1];
+  const n = coords.length;
+  return {
+    coord: coords[n - 1],
+    angleDeg: computeHeadingDeg(coords[n - 2], coords[n - 1]),
+  };
 }
 
 export const PuneMap3D: React.FC<PuneMap3DProps> = (props) => {
@@ -893,7 +910,7 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
         pinSpecs.push({
           lon: customSource.lon,
           lat: customSource.lat,
-          badgeText: `SRC · ${customSource.label.slice(0, 22)}`,
+          badgeText: `YOU · ${customSource.label.slice(0, 22)}`,
           color: '#05e777',
           glow: 'rgba(5,231,119,0.45)',
         });
@@ -903,7 +920,7 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
           pinSpecs.push({
             lon: sc.lon,
             lat: sc.lat,
-            badgeText: 'EMS SRC',
+            badgeText: 'MY LOCATION',
             color: '#05e777',
             glow: 'rgba(5,231,119,0.45)',
           });
@@ -921,10 +938,11 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
       } else {
         const dc = nodeCoords[String(destination)];
         if (dc) {
+          const isHosp = dc.kind === 'hospital' || (dc.label ?? '').toLowerCase().includes('hospital');
           pinSpecs.push({
             lon: dc.lon,
             lat: dc.lat,
-            badgeText: 'TRAUMA DST',
+            badgeText: isHosp ? `HOSPITAL · ${dc.label.slice(0, 20)}` : 'TARGET DST',
             color: '#ff3d71',
             glow: 'rgba(255,61,113,0.45)',
           });
@@ -978,12 +996,24 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
       return;
     }
 
+    const initialHeading = computeHeadingDeg(stitchedRouteCoords[0], stitchedRouteCoords[1]);
+
     if (!ambulanceMarkerRef.current) {
       const el = document.createElement('div');
       el.className = 'pointer-events-none relative flex items-center justify-center';
       el.innerHTML = `
-        <div style="width:22px;height:22px;border-radius:9999px;background:rgba(0,229,255,0.25);border:1.5px solid #00e5ff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 14px #00e5ff;">
-          <div style="width:9px;height:9px;border-radius:9999px;background:#c3f5ff;"></div>
+        <div style="width:42px;height:42px;border-radius:9999px;background:radial-gradient(circle,rgba(0,229,255,0.34) 0%,rgba(255,61,113,0.16) 62%,transparent 100%);display:flex;align-items:center;justify-content:center;">
+          <div data-ambulance-rot style="transform:rotate(${initialHeading.toFixed(1)}deg);filter:drop-shadow(0 2px 6px rgba(0,229,255,0.65));transition:none;">
+            <svg width="34" height="22" viewBox="-17 -11 34 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="-15" y="-8.5" width="30" height="17" rx="4" fill="#f8fafc" stroke="#050814" stroke-width="1.6"/>
+              <rect x="-15" y="-8.5" width="4" height="17" rx="1.5" fill="#ff3d71"/>
+              <rect x="6" y="-6" width="6" height="12" rx="1.8" fill="#0a0e1a"/>
+              <rect x="1.5" y="-4.8" width="2.8" height="4.4" rx="0.8" fill="#ff3d71"/>
+              <rect x="1.5" y="0.4" width="2.8" height="4.4" rx="0.8" fill="#00e5ff"/>
+              <rect x="-5.5" y="-4.8" width="2.6" height="9.6" rx="0.5" fill="#ef4444"/>
+              <rect x="-9" y="-1.3" width="9.6" height="2.6" rx="0.5" fill="#ef4444"/>
+            </svg>
+          </div>
         </div>
       `;
       ambulanceMarkerRef.current = new maplibregl.Marker({ element: el, anchor: 'center' })
@@ -991,6 +1021,10 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
         .addTo(map);
     } else {
       ambulanceMarkerRef.current.setLngLat(stitchedRouteCoords[0]);
+      const rotEl = ambulanceMarkerRef.current
+        .getElement()
+        .querySelector('[data-ambulance-rot]') as HTMLElement | null;
+      if (rotEl) rotEl.style.transform = `rotate(${initialHeading.toFixed(1)}deg)`;
     }
 
     const startTime = performance.now();
@@ -999,9 +1033,15 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
     const tick = (now: number) => {
       const elapsed = now - startTime;
       const progress = Math.min(1, elapsed / durationMs);
-      const pt = interpolateAlongRoute(stitchedRouteCoords, progress);
-      if (pt && ambulanceMarkerRef.current) {
-        ambulanceMarkerRef.current.setLngLat(pt);
+      const sample = interpolateAlongRoute(stitchedRouteCoords, progress);
+      if (sample && ambulanceMarkerRef.current) {
+        ambulanceMarkerRef.current.setLngLat(sample.coord);
+        const rotEl = ambulanceMarkerRef.current
+          .getElement()
+          .querySelector('[data-ambulance-rot]') as HTMLElement | null;
+        if (rotEl) {
+          rotEl.style.transform = `rotate(${sample.angleDeg.toFixed(1)}deg)`;
+        }
       }
       if (progress < 1) {
         animFrameRef.current = requestAnimationFrame(tick);
@@ -1156,11 +1196,7 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
           <div className="pointer-events-none absolute left-3 top-3 z-10 flex items-center gap-2 rounded-md border border-[#3b494c]/70 bg-[#0a0e1a]/90 px-2.5 py-1 font-mono text-[10px] text-[#dfe1f4] backdrop-blur-md">
             <span
               className={`h-2 w-2 rounded-full ${
-                graph.meta.traffic_source === 'tomtom_live'
-                  ? 'bg-[#05e777] animate-pulse'
-                  : graph.meta.traffic_source === 'simulation_preset'
-                    ? 'bg-[#ffb300]'
-                    : 'bg-[#00e5ff]'
+                graph.meta.traffic_source === 'tomtom_live' ? 'bg-[#05e777] animate-pulse' : 'bg-[#00e5ff]'
               }`}
             />
             <span>{graph.meta.preset_label}</span>
@@ -1179,7 +1215,7 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
             {hoveredEdge.blocked ? (
               <span className="text-[#ff3d71] font-semibold">BLOCKED</span>
             ) : (
-              <span>Congestion {(hoveredEdge.congestion_multiplier ?? 1).toFixed(1)}x</span>
+              <span>Live Flow {(hoveredEdge.congestion_multiplier ?? 1).toFixed(2)}x</span>
             )}
           </span>
         ) : hoveredNodeId !== null ? (
@@ -1187,13 +1223,16 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
             <span className="text-[#00e5ff]">
               {graph.nodes[hoveredNodeId]?.label ?? hoveredNodeId}
             </span>{' '}
-            (Node #{hoveredNodeId}) — click to set {pickMode === 'source' ? 'Source' : 'Destination'}
+            (Node #{hoveredNodeId}) — click to set{' '}
+            {pickMode === 'source' ? 'My Location' : 'Destination Hospital'}
           </span>
         ) : (
           <span>
             {pickMode === 'inspect'
               ? 'Click any Pune road corridor to inspect live speed & distance, drag to pan, scroll to zoom.'
-              : `Click ANYWHERE in Pune or pick a landmark to set ${pickMode === 'source' ? 'Source' : 'Destination'}! Drag to pan, Ctrl+drag to orbit 3D.`}
+              : `Click ANYWHERE in Pune to set ${
+                  pickMode === 'source' ? 'your Current Location' : 'Destination Hospital'
+                }. Ambulance drives once and leaves route highlighted.`}
           </span>
         )}
       </div>

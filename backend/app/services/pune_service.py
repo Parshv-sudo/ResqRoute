@@ -5,6 +5,7 @@ and real-time TomTom Traffic Flow API synchronization.
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from functools import lru_cache
 import json
@@ -16,7 +17,8 @@ import urllib.parse
 
 import httpx
 
-from app.schemas.models import CityGraph, Edge, Node
+from app.schemas.models import AlgorithmType, CityGraph, Edge, Node
+from app.services.engine_service import compute_route
 from app.simulation.traffic_state import NoGraphLoadedError, TrafficState
 
 DATA_PATH = pathlib.Path(__file__).resolve().parent.parent / "data" / "pune_network.json"
@@ -510,3 +512,141 @@ def fetch_tomtom_tile(
     if resp.status_code != 200:
         raise TomTomUpstreamError(f"Map tile endpoint returned HTTP {resp.status_code}.")
     return resp.content
+
+
+def find_nearest_pune_hospitals(
+    state: TrafficState,
+    *,
+    lat: float | None = None,
+    lon: float | None = None,
+    label: str | None = None,
+    source_node_id: int | None = None,
+    algorithm: AlgorithmType = "astar",
+) -> dict[str, Any]:
+    """Snap user's current Pune location and rank all Pune hospitals by live C++17 ETA."""
+    snapshot = state.get_graph_snapshot()
+    if snapshot is None:
+        raise NoGraphLoadedError("No city graph loaded. Call POST /api/graph/pune first.")
+
+    node_coords = snapshot.meta.get("node_coords", {}) if isinstance(snapshot.meta, dict) else {}
+    if not node_coords:
+        raise ValueError("Active graph lacks Pune geographic metadata; load Pune City Map first.")
+
+    if lat is not None and lon is not None:
+        source_snap = snap_pune_coordinate(state, lat=lat, lon=lon, label=label, role="source")
+    else:
+        if source_node_id is None or source_node_id < 0 or source_node_id >= snapshot.node_count:
+            raise ValueError(f"source_node_id must be in [0, {snapshot.node_count - 1}].")
+        nc = node_coords.get(str(source_node_id), {})
+        nlat = float(nc.get("lat", 18.5204))
+        nlon = float(nc.get("lon", 73.8567))
+        nlbl = str(nc.get("label") or snapshot.nodes[source_node_id].label)
+        source_snap = {
+            "lat": round(nlat, 6),
+            "lon": round(nlon, 6),
+            "label": (label.strip() if label and label.strip() else nlbl),
+            "nearest_node_id": source_node_id,
+            "nearest_node_label": nlbl,
+            "connector_geom": [],
+            "connector_distance_km": 0.0,
+            "connector_duration_min": 0.0,
+        }
+
+    hospitals_meta: list[tuple[int, str, str, float, float]] = []
+    for node in snapshot.nodes:
+        info = node_coords.get(str(node.id), {})
+        if not isinstance(info, dict):
+            continue
+        is_hosp = (
+            info.get("kind") == "hospital"
+            or info.get("role") == "hospital"
+            or "hospital" in node.label.lower()
+            or "clinic" in node.label.lower()
+        )
+        if not is_hosp:
+            continue
+        hospitals_meta.append(
+            (
+                node.id,
+                str(info.get("label") or node.label),
+                str(info.get("area") or "Pune"),
+                float(info.get("lat", 18.5204)),
+                float(info.get("lon", 73.8567)),
+            )
+        )
+
+    src_id = int(source_snap["nearest_node_id"])
+    src_lat = float(source_snap["lat"])
+    src_lon = float(source_snap["lon"])
+    conn_min = float(source_snap["connector_duration_min"])
+    conn_km = float(source_snap["connector_distance_km"])
+
+    def _evaluate(item: tuple[int, str, str, float, float]) -> dict[str, Any]:
+        hid, hlabel, harea, hlat, hlon = item
+        route_res = compute_route(
+            graph=snapshot,
+            algorithm=algorithm,
+            source=src_id,
+            destination=hid,
+        )
+        straight_km = round(_haversine_km(src_lat, src_lon, hlat, hlon), 2)
+        if route_res.success and route_res.total_cost is not None:
+            core_min = round(float(route_res.total_cost), 2)
+            core_km = round(float(route_res.path_distance_km or 0.0), 2)
+            return {
+                "node_id": hid,
+                "label": hlabel,
+                "area": harea,
+                "lat": round(hlat, 6),
+                "lon": round(hlon, 6),
+                "reachable": True,
+                "eta_min": round(conn_min + core_min, 2),
+                "core_route_min": core_min,
+                "distance_km": round(conn_km + core_km, 2),
+                "straight_line_km": straight_km,
+                "path": route_res.path,
+                "is_quickest": False,
+            }
+        return {
+            "node_id": hid,
+            "label": hlabel,
+            "area": harea,
+            "lat": round(hlat, 6),
+            "lon": round(hlon, 6),
+            "reachable": False,
+            "eta_min": None,
+            "core_route_min": None,
+            "distance_km": None,
+            "straight_line_km": straight_km,
+            "path": None,
+            "is_quickest": False,
+        }
+
+    if hospitals_meta:
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            evaluated = list(pool.map(_evaluate, hospitals_meta))
+    else:
+        evaluated = []
+
+    evaluated.sort(
+        key=lambda row: (
+            0 if row["reachable"] else 1,
+            row["eta_min"] if row["eta_min"] is not None else float("inf"),
+            row["distance_km"] if row["distance_km"] is not None else float("inf"),
+            row["straight_line_km"],
+        )
+    )
+
+    quickest_id: int | None = None
+    for row in evaluated:
+        if row["reachable"]:
+            row["is_quickest"] = True
+            quickest_id = int(row["node_id"])
+            break
+
+    return {
+        "source": source_snap,
+        "algorithm": algorithm,
+        "quickest_hospital_id": quickest_id,
+        "hospitals": evaluated,
+    }

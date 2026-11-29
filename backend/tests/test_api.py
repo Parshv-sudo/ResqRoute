@@ -630,4 +630,39 @@ def test_pune_snap_search_and_tomtom_missing_key(monkeypatch: pytest.MonkeyPatch
     assert "tomtom" in missing_key.json()["detail"].lower()
 
 
+def test_pune_nearest_hospitals_ranking_and_emergency_quickest():
+    g = client.post("/api/graph/pune").json()
+    # Query from Baner coordinates near Jupiter Hospital Baner
+    baner_resp = client.post(
+        "/api/graph/pune/nearest-hospitals",
+        json={
+            "lat": 18.5620,
+            "lon": 73.7880,
+            "label": "Balewadi High Street",
+            "algorithm": "astar",
+        },
+    )
+    assert baner_resp.status_code == 200
+    baner_data = baner_resp.json()
+    hospitals = baner_data["hospitals"]
+    assert len(hospitals) == 11
+    etas = [h["eta_min"] for h in hospitals if h["reachable"]]
+    assert etas == sorted(etas)
+    assert baner_data["quickest_hospital_id"] == hospitals[0]["node_id"]
+    assert hospitals[0]["is_quickest"] is True
+    assert "Jupiter Hospital" in hospitals[0]["label"]
+
+    # Query directly by node id (e.g. Katraj Chowk -> Bharati Hospital should lead)
+    katraj_id = next(n["id"] for n in g["nodes"] if "Katraj" in n["label"])
+    katraj_resp = client.post(
+        "/api/graph/pune/nearest-hospitals",
+        json={"source_node_id": katraj_id, "algorithm": "dijkstra"},
+    )
+    assert katraj_resp.status_code == 200
+    katraj_data = katraj_resp.json()
+    assert katraj_data["source"]["nearest_node_id"] == katraj_id
+    assert "Bharati" in katraj_data["hospitals"][0]["label"]
+
+
+
 

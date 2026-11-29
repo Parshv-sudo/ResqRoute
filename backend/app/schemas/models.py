@@ -7,7 +7,7 @@ to match `"additionalProperties": false` in the frozen JSON Schemas.
 from __future__ import annotations
 
 from typing import Any, Literal
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 AlgorithmType = Literal["dijkstra", "astar", "bfs", "floyd_warshall", "dstar_lite"]
 DispatchAlgorithmType = Literal["dijkstra", "astar", "dstar_lite"]
@@ -271,6 +271,51 @@ class PuneSnapResponse(BaseModel):
     connector_geom: list[list[float]]
     connector_distance_km: float = Field(ge=0.0)
     connector_duration_min: float = Field(ge=0.0)
+
+
+class PuneNearestHospitalsRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    lat: float | None = Field(default=None, ge=18.30, le=18.75, allow_inf_nan=False)
+    lon: float | None = Field(default=None, ge=73.65, le=74.10, allow_inf_nan=False)
+    label: str | None = None
+    source_node_id: int | None = Field(default=None, ge=0)
+    algorithm: AlgorithmType = "astar"
+
+    @model_validator(mode="after")
+    def validate_location_input(self) -> "PuneNearestHospitalsRequest":
+        has_coords = self.lat is not None and self.lon is not None
+        if (self.lat is None) != (self.lon is None):
+            raise ValueError("Both 'lat' and 'lon' must be provided together.")
+        if not has_coords and self.source_node_id is None:
+            raise ValueError("Provide either ('lat', 'lon') or 'source_node_id'.")
+        return self
+
+
+class PuneHospitalEta(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    node_id: int = Field(ge=0)
+    label: str
+    area: str
+    lat: float
+    lon: float
+    reachable: bool
+    eta_min: float | None = None
+    core_route_min: float | None = None
+    distance_km: float | None = None
+    straight_line_km: float
+    path: list[int] | None = None
+    is_quickest: bool = False
+
+
+class PuneNearestHospitalsResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    source: PuneSnapResponse
+    algorithm: AlgorithmType
+    quickest_hospital_id: int | None = None
+    hospitals: list[PuneHospitalEta]
 
 
 class PuneTrafficStatusResponse(BaseModel):

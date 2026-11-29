@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { StatCard } from '../components/StatCard';
 import { Tactical3DBeacon } from '../components/Tactical3DBeacon';
@@ -7,6 +7,7 @@ import { useResQ } from '../context/useResQ';
 import { ALGORITHM_META } from '../types/contracts';
 
 export const OverviewPage: React.FC = () => {
+  const navigate = useNavigate();
   const {
     health,
     healthError,
@@ -17,14 +18,18 @@ export const OverviewPage: React.FC = () => {
     destination,
     customSource,
     customDestination,
+    nearestHospitals,
     lastTrafficSync,
     tomtomApiKey,
     showTomTomLayer,
     setTomtomApiKey,
     setShowTomTomLayer,
     busyGraph,
+    busyRoute,
+    busyHospitals,
     busyTraffic,
     loadPuneGraph,
+    routeEmergencyQuickestHospital,
     syncPuneLiveTraffic,
   } = useResQ();
 
@@ -258,28 +263,45 @@ export const OverviewPage: React.FC = () => {
               </button>
             </div>
 
-            {/* Any-Location Routing Summary */}
-            <div className="rounded-lg tac-subpanel px-3 py-2.5 space-y-1.5">
+            {/* Any-Location -> Nearest Hospital & Emergency Dispatch */}
+            <div className="rounded-lg tac-subpanel px-3 py-2.5 space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[#849396]">
-                  Active Pune Route Endpoints
+                  My Location &rarr; Hospital Route
                 </span>
                 <Link
                   to="/network"
                   className="font-mono text-[10px] font-semibold text-[#00e5ff] hover:underline"
                 >
-                  Search / Pick Any Place &rarr;
+                  Pick Location &amp; Hospitals &rarr;
                 </Link>
               </div>
               <div className="grid grid-cols-2 gap-2 text-xs font-mono">
                 <div className="truncate text-[#62ff96]">
-                  SRC: {srcName}
+                  LOC: {srcName}
                   {customSource ? ` (+${customSource.connector_distance_km.toFixed(2)} km)` : ''}
                 </div>
                 <div className="truncate text-[#ff8a95]">
-                  DST: {dstName}
+                  HOSP: {dstName}
                   {customDestination ? ` (+${customDestination.connector_distance_km.toFixed(2)} km)` : ''}
                 </div>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#3b494c]/35">
+                <span className="font-mono text-[10px] text-[#bac9cc] truncate">
+                  {nearestHospitals[0]?.reachable
+                    ? `Quickest: ${nearestHospitals[0].label} (${nearestHospitals[0].eta_min?.toFixed(1)} min)`
+                    : 'Scan location for live hospital ETAs'}
+                </span>
+                <button
+                  type="button"
+                  disabled={!graph || busyHospitals || busyRoute}
+                  onClick={() => {
+                    void routeEmergencyQuickestHospital().then(() => navigate('/network'));
+                  }}
+                  className="shrink-0 rounded-md bg-gradient-to-r from-[#ff3d71] to-[#ff6b4a] px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-white shadow-[0_0_14px_rgba(255,61,113,0.45)] hover:brightness-110 disabled:opacity-50"
+                >
+                  {busyHospitals || busyRoute ? 'Dispatching…' : 'Emergency: Quickest Hospital'}
+                </button>
               </div>
             </div>
 

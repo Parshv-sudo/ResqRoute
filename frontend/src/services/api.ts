@@ -6,6 +6,8 @@ import type {
   DispatchAssignResponse,
   GraphGenerateRequest,
   HealthResponse,
+  PuneNearestHospitalsRequest,
+  PuneNearestHospitalsResponse,
   PuneSearchResponse,
   PuneSnapRequest,
   PuneSnapResponse,
@@ -80,6 +82,12 @@ export const api: ResQRouteClient = {
 
   snapPuneCoordinate: (req: PuneSnapRequest) =>
     requestJson<PuneSnapResponse>('/api/graph/pune/snap', {
+      method: 'POST',
+      body: JSON.stringify(req),
+    }),
+
+  findNearestPuneHospitals: (req: PuneNearestHospitalsRequest) =>
+    requestJson<PuneNearestHospitalsResponse>('/api/graph/pune/nearest-hospitals', {
       method: 'POST',
       body: JSON.stringify(req),
     }),

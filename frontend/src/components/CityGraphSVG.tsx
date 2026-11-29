@@ -179,16 +179,25 @@ export const CityGraphSVG: React.FC<CityGraphSVGProps> = ({
           .filter((p): p is { cx: number; cy: number; node: Node } => Boolean(p));
 
         if (pts.length >= 2) {
-          gsap.set(vehicleRef.current, { x: pts[0].cx, y: pts[0].cy, opacity: 1 });
+          const firstAngle =
+            (Math.atan2(pts[1].cy - pts[0].cy, pts[1].cx - pts[0].cx) * 180) / Math.PI;
+          gsap.set(vehicleRef.current, {
+            x: pts[0].cx,
+            y: pts[0].cy,
+            rotation: firstAngle,
+            opacity: 1,
+          });
           const tl = gsap.timeline({ repeat: 0 });
           for (let i = 0; i + 1 < pts.length; i++) {
             const p1 = pts[i];
             const p2 = pts[i + 1];
             const dist = Math.hypot(p2.cx - p1.cx, p2.cy - p1.cy);
             const segDur = Math.max(0.18, Math.min(0.9, dist / 240));
+            const angle = (Math.atan2(p2.cy - p1.cy, p2.cx - p1.cx) * 180) / Math.PI;
             tl.to(vehicleRef.current, {
               x: p2.cx,
               y: p2.cy,
+              rotation: angle,
               duration: segDur,
               ease: 'none',
             });
@@ -680,11 +689,26 @@ export const CityGraphSVG: React.FC<CityGraphSVGProps> = ({
                 );
               })}
 
-              {/* 4. GSAP Animated Emergency Unit Telemetry Pulse moving along activePath */}
+              {/* 4. GSAP Animated Ambulance Icon moving once along activePath */}
               {activePath && activePath.length >= 2 && (
                 <g ref={vehicleRef} pointerEvents="none" opacity={0}>
-                  <circle r={11} fill={`${routeColor}30`} stroke={routeColor} strokeWidth={1.2} />
-                  <circle r={5} fill="#c3f5ff" stroke="#00363d" strokeWidth={1.2} />
+                  <circle r={15} fill={`${routeColor}22`} stroke={routeColor} strokeWidth={1} />
+                  <rect
+                    x={-11}
+                    y={-6.5}
+                    width={22}
+                    height={13}
+                    rx={3}
+                    fill="#f8fafc"
+                    stroke="#050814"
+                    strokeWidth={1.3}
+                  />
+                  <rect x={-11} y={-6.5} width={3} height={13} rx={1} fill="#ff3d71" />
+                  <rect x={4} y={-4.5} width={4.8} height={9} rx={1.2} fill="#0a0e1a" />
+                  <rect x={0.8} y={-3.8} width={2.2} height={3.5} rx={0.6} fill="#ff3d71" />
+                  <rect x={0.8} y={0.3} width={2.2} height={3.5} rx={0.6} fill="#00e5ff" />
+                  <rect x={-4.2} y={-3.8} width={2.2} height={7.6} fill="#ef4444" />
+                  <rect x={-6.9} y={-1.1} width={7.6} height={2.2} fill="#ef4444" />
                 </g>
               )}
             </g>

@@ -9,21 +9,34 @@ import type {
   DispatchAssignResponse,
   GraphGenerateRequest,
   HealthResponse,
+  PuneHospitalEta,
+  PuneNearestHospitalsResponse,
   PuneSnapResponse,
   PuneTrafficStatusResponse,
   RouteComputeResponse,
 } from '../types/contracts';
 import { ResQContext } from './useResQ';
 
-const DEFAULT_PUNE_SRC = 26;
-const DEFAULT_PUNE_DST = 2;
+const DEFAULT_PUNE_SRC = 8;
+const DEFAULT_PUNE_DST = 4;
 
 function pickDefaultPuneEndpoints(graph: CityGraph): { src: number; dst: number } {
-  const sassoon = graph.nodes.find((n) => n.label.toLowerCase().includes('sassoon'))?.id;
-  const deenanath = graph.nodes.find((n) => n.label.toLowerCase().includes('deenanath'))?.id;
-  const src = sassoon ?? (DEFAULT_PUNE_SRC < graph.node_count ? DEFAULT_PUNE_SRC : 0);
-  const dst =
-    deenanath ?? (DEFAULT_PUNE_DST < graph.node_count ? DEFAULT_PUNE_DST : Math.max(0, graph.node_count - 1));
+  const nodeCoords = graph.meta?.node_coords;
+  const isHospital = (nid: number) => {
+    const info = nodeCoords?.[String(nid)];
+    const lbl = (graph.nodes[nid]?.label ?? '').toLowerCase();
+    return (
+      info?.kind === 'hospital' ||
+      lbl.includes('hospital') ||
+      lbl.includes('clinic')
+    );
+  };
+  const shivajinagar = graph.nodes.find((n) => n.label.toLowerCase().includes('shivajinagar') && !isHospital(n.id))?.id;
+  const firstJunction = graph.nodes.find((n) => !isHospital(n.id))?.id;
+  const firstHospital = graph.nodes.find((n) => isHospital(n.id))?.id;
+
+  const src = shivajinagar ?? firstJunction ?? (DEFAULT_PUNE_SRC < graph.node_count ? DEFAULT_PUNE_SRC : 0);
+  const dst = firstHospital ?? (DEFAULT_PUNE_DST < graph.node_count ? DEFAULT_PUNE_DST : Math.max(0, graph.node_count - 1));
   return { src, dst };
 }
 
@@ -41,6 +54,8 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [destination, setDestinationState] = useState<number>(DEFAULT_PUNE_DST);
   const [customSource, setCustomSource] = useState<PuneSnapResponse | null>(null);
   const [customDestination, setCustomDestination] = useState<PuneSnapResponse | null>(null);
+  const [nearestHospitals, setNearestHospitals] = useState<PuneHospitalEta[]>([]);
+  const [quickestHospitalId, setQuickestHospitalId] = useState<number | null>(null);
   const [algorithm, setAlgorithmState] = useState<Algorithm>('astar');
   const [latestRoute, setLatestRoute] = useState<RouteComputeResponse | null>(null);
   const [comparisonResults, setComparisonResults] = useState<RouteComputeResponse[]>([]);
@@ -52,6 +67,7 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const [busyGraph, setBusyGraph] = useState(false);
   const [busyRoute, setBusyRoute] = useState(false);
+  const [busyHospitals, setBusyHospitals] = useState(false);
   const [busyTraffic, setBusyTraffic] = useState(false);
   const [busyCompare, setBusyCompare] = useState(false);
   const [busyBenchmark, setBusyBenchmark] = useState(false);
@@ -78,14 +94,47 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
     []
   );
 
+  const fetchHospitalsInternal = useCallback(
+    async (opts: {
+      lat?: number;
+      lon?: number;
+      label?: string;
+      sourceNodeId?: number;
+      alg?: Algorithm;
+    }): Promise<PuneNearestHospitalsResponse | null> => {
+      setBusyHospitals(true);
+      try {
+        const chosenAlg = opts.alg ?? algorithm;
+        const effectiveAlg: Algorithm = chosenAlg === 'bfs' ? 'astar' : chosenAlg;
+        const res = await api.findNearestPuneHospitals({
+          lat: opts.lat,
+          lon: opts.lon,
+          label: opts.label,
+          source_node_id: opts.lat !== undefined ? undefined : opts.sourceNodeId,
+          algorithm: effectiveAlg,
+        });
+        setNearestHospitals(res.hospitals);
+        setQuickestHospitalId(res.quickest_hospital_id);
+        return res;
+      } catch (err) {
+        setActionError(formatError(err));
+        return null;
+      } finally {
+        setBusyHospitals(false);
+      }
+    },
+    [algorithm]
+  );
+
   const loadPuneGraph = useCallback(async () => {
     setBusyGraph(true);
     setActionError(null);
     try {
       let pune = await api.loadPuneGraph();
-      const { src, dst } = pickDefaultPuneEndpoints(pune);
+      const { src, dst: fallbackDst } = pickDefaultPuneEndpoints(pune);
+      setCustomSource(null);
+      setCustomDestination(null);
       setSourceState(src);
-      setDestinationState(dst);
       setComparisonResults([]);
       setDispatchResult(null);
       setLastTrafficSync(null);
@@ -106,13 +155,17 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setHealth(h);
       setHealthError(null);
 
-      await computeRouteInternal(algorithm, src, dst);
+      const scan = await fetchHospitalsInternal({ sourceNodeId: src, alg: algorithm });
+      const initialDst = scan?.quickest_hospital_id ?? fallbackDst;
+      setDestinationState(initialDst);
+
+      await computeRouteInternal(algorithm, src, initialDst);
     } catch (err) {
       setActionError(formatError(err));
     } finally {
       setBusyGraph(false);
     }
-  }, [algorithm, computeRouteInternal]);
+  }, [algorithm, computeRouteInternal, fetchHospitalsInternal]);
 
   const refreshHealth = useCallback(async () => {
     try {
@@ -129,13 +182,23 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const defaults = isPune
           ? pickDefaultPuneEndpoints(current)
           : { src: 0, dst: Math.max(0, current.node_count - 1) };
-        setSourceState((prev) => (prev < current.node_count ? prev : defaults.src));
-        setDestinationState((prev) => (prev < current.node_count ? prev : defaults.dst));
-        await computeRouteInternal(
-          algorithm,
-          source < current.node_count ? source : defaults.src,
-          destination < current.node_count ? destination : defaults.dst
-        );
+        const activeSrc = source < current.node_count ? source : defaults.src;
+        let activeDst = destination < current.node_count ? destination : defaults.dst;
+        setSourceState(activeSrc);
+
+        if (isPune) {
+          const scan = await fetchHospitalsInternal({ sourceNodeId: activeSrc, alg: algorithm });
+          if (scan?.quickest_hospital_id != null && !customDestination) {
+            activeDst =
+              destination < current.node_count ? destination : scan.quickest_hospital_id;
+          }
+        } else {
+          setNearestHospitals([]);
+          setQuickestHospitalId(null);
+        }
+
+        setDestinationState(activeDst);
+        await computeRouteInternal(algorithm, activeSrc, activeDst);
       } else {
         await loadPuneGraph();
       }
@@ -143,7 +206,15 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setHealth(null);
       setHealthError(formatError(err));
     }
-  }, [algorithm, computeRouteInternal, destination, loadPuneGraph, source]);
+  }, [
+    algorithm,
+    computeRouteInternal,
+    customDestination,
+    destination,
+    fetchHospitalsInternal,
+    loadPuneGraph,
+    source,
+  ]);
 
   useEffect(() => {
     void refreshHealth();
@@ -157,6 +228,10 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
       try {
         const generated = await api.generateGraph(req);
         setGraph(generated);
+        setCustomSource(null);
+        setCustomDestination(null);
+        setNearestHospitals([]);
+        setQuickestHospitalId(null);
         const defaultSrc = 0;
         const defaultDst = Math.max(0, generated.node_count - 1);
         setSourceState(defaultSrc);
@@ -182,9 +257,13 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
     (nodeId: number) => {
       setCustomSource(null);
       setSourceState(nodeId);
-      if (graph) void computeRouteInternal(algorithm, nodeId, destination);
+      if (!graph) return;
+      void computeRouteInternal(algorithm, nodeId, destination);
+      if (graph.meta?.map_mode === 'pune') {
+        void fetchHospitalsInternal({ sourceNodeId: nodeId, alg: algorithm });
+      }
     },
-    [algorithm, computeRouteInternal, destination, graph]
+    [algorithm, computeRouteInternal, destination, fetchHospitalsInternal, graph]
   );
 
   const setDestination = useCallback(
@@ -192,6 +271,16 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setCustomDestination(null);
       setDestinationState(nodeId);
       if (graph) void computeRouteInternal(algorithm, source, nodeId);
+    },
+    [algorithm, computeRouteInternal, graph, source]
+  );
+
+  const selectHospitalDestination = useCallback(
+    async (hospitalNodeId: number): Promise<RouteComputeResponse | null> => {
+      setCustomDestination(null);
+      setDestinationState(hospitalNodeId);
+      if (!graph) return null;
+      return computeRouteInternal(algorithm, source, hospitalNodeId);
     },
     [algorithm, computeRouteInternal, graph, source]
   );
@@ -207,16 +296,18 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setBusyRoute(true);
       setActionError(null);
       try {
-        const snapped = await api.snapPuneCoordinate({ lat, lon, label, role });
         if (role === 'source') {
-          setCustomSource(snapped);
-          setSourceState(snapped.nearest_node_id);
-          await computeRouteInternal(algorithm, snapped.nearest_node_id, destination);
-        } else {
-          setCustomDestination(snapped);
-          setDestinationState(snapped.nearest_node_id);
-          await computeRouteInternal(algorithm, source, snapped.nearest_node_id);
+          const scan = await fetchHospitalsInternal({ lat, lon, label, alg: algorithm });
+          if (!scan) return null;
+          setCustomSource(scan.source);
+          setSourceState(scan.source.nearest_node_id);
+          await computeRouteInternal(algorithm, scan.source.nearest_node_id, destination);
+          return scan.source;
         }
+        const snapped = await api.snapPuneCoordinate({ lat, lon, label, role });
+        setCustomDestination(snapped);
+        setDestinationState(snapped.nearest_node_id);
+        await computeRouteInternal(algorithm, source, snapped.nearest_node_id);
         return snapped;
       } catch (err) {
         setActionError(formatError(err));
@@ -225,20 +316,104 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setBusyRoute(false);
       }
     },
-    [algorithm, computeRouteInternal, destination, graph, source]
+    [algorithm, computeRouteInternal, destination, fetchHospitalsInternal, graph, source]
   );
 
   const clearCustomLocation = useCallback((role: 'source' | 'destination') => {
-    if (role === 'source') setCustomSource(null);
-    else setCustomDestination(null);
-  }, []);
+    if (role === 'source') {
+      setCustomSource(null);
+      if (graph?.meta?.map_mode === 'pune') {
+        void fetchHospitalsInternal({ sourceNodeId: source, alg: algorithm });
+      }
+    } else {
+      setCustomDestination(null);
+    }
+  }, [algorithm, fetchHospitalsInternal, graph?.meta?.map_mode, source]);
+
+  const scanNearestHospitals = useCallback(
+    async (opts?: {
+      lat?: number;
+      lon?: number;
+      label?: string;
+      sourceNodeId?: number;
+    }): Promise<PuneNearestHospitalsResponse | null> => {
+      if (!graph || graph.meta?.map_mode !== 'pune') return null;
+      const scan = await fetchHospitalsInternal({
+        lat: opts?.lat ?? (opts?.sourceNodeId === undefined ? customSource?.lat : undefined),
+        lon: opts?.lon ?? (opts?.sourceNodeId === undefined ? customSource?.lon : undefined),
+        label: opts?.label ?? (opts?.sourceNodeId === undefined ? customSource?.label : undefined),
+        sourceNodeId:
+          opts?.sourceNodeId ??
+          (opts?.lat === undefined && !customSource ? source : undefined),
+        alg: algorithm,
+      });
+      if (scan && opts?.lat !== undefined && opts?.lon !== undefined) {
+        setCustomSource(scan.source);
+        setSourceState(scan.source.nearest_node_id);
+      } else if (scan && opts?.sourceNodeId !== undefined) {
+        setCustomSource(null);
+        setSourceState(opts.sourceNodeId);
+      }
+      return scan;
+    },
+    [algorithm, customSource, fetchHospitalsInternal, graph, source]
+  );
+
+  const routeEmergencyQuickestHospital = useCallback(
+    async (opts?: {
+      lat?: number;
+      lon?: number;
+      label?: string;
+    }): Promise<PuneHospitalEta | null> => {
+      if (!graph || graph.meta?.map_mode !== 'pune') return null;
+      const weightedAlg: Algorithm = algorithm === 'bfs' ? 'astar' : algorithm;
+      if (algorithm === 'bfs') {
+        setAlgorithmState('astar');
+      }
+
+      const useNewCoords = opts?.lat !== undefined && opts?.lon !== undefined;
+      const scan = await fetchHospitalsInternal({
+        lat: useNewCoords ? opts?.lat : customSource?.lat,
+        lon: useNewCoords ? opts?.lon : customSource?.lon,
+        label: useNewCoords ? opts?.label : customSource?.label,
+        sourceNodeId: useNewCoords || customSource ? undefined : source,
+        alg: weightedAlg,
+      });
+      if (!scan) return null;
+
+      if (useNewCoords) {
+        setCustomSource(scan.source);
+      }
+      setSourceState(scan.source.nearest_node_id);
+
+      const targetId = scan.quickest_hospital_id;
+      if (targetId === null) return null;
+
+      setCustomDestination(null);
+      setDestinationState(targetId);
+      await computeRouteInternal(weightedAlg, scan.source.nearest_node_id, targetId);
+      return scan.hospitals.find((h) => h.node_id === targetId) ?? scan.hospitals[0] ?? null;
+    },
+    [algorithm, computeRouteInternal, customSource, fetchHospitalsInternal, graph, source]
+  );
 
   const setAlgorithm = useCallback(
     (alg: Algorithm) => {
       setAlgorithmState(alg);
-      if (graph) void computeRouteInternal(alg, source, destination);
+      if (graph) {
+        void computeRouteInternal(alg, source, destination);
+        if (graph.meta?.map_mode === 'pune' && alg !== 'bfs') {
+          void fetchHospitalsInternal({
+            lat: customSource?.lat,
+            lon: customSource?.lon,
+            label: customSource?.label,
+            sourceNodeId: customSource ? undefined : source,
+            alg,
+          });
+        }
+      }
     },
-    [computeRouteInternal, destination, graph, source]
+    [computeRouteInternal, customSource, destination, fetchHospitalsInternal, graph, source]
   );
 
   const computeRoute = useCallback(
@@ -261,6 +436,15 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setLastTrafficSync(res);
         if (keyToSend.trim() || res.graph?.meta?.live_tomtom_configured) setShowTomTomLayer(true);
         await computeRouteInternal(algorithm, source, destination);
+        if (graph.meta?.map_mode === 'pune') {
+          await fetchHospitalsInternal({
+            lat: customSource?.lat,
+            lon: customSource?.lon,
+            label: customSource?.label,
+            sourceNodeId: customSource ? undefined : source,
+            alg: algorithm,
+          });
+        }
         return res;
       } catch (err) {
         setActionError(formatError(err));
@@ -269,7 +453,16 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setBusyTraffic(false);
       }
     },
-    [algorithm, computeRouteInternal, destination, graph, source, tomtomApiKey]
+    [
+      algorithm,
+      computeRouteInternal,
+      customSource,
+      destination,
+      fetchHospitalsInternal,
+      graph,
+      source,
+      tomtomApiKey,
+    ]
   );
 
   const runComparison = useCallback(
@@ -331,6 +524,8 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
         destination,
         customSource,
         customDestination,
+        nearestHospitals,
+        quickestHospitalId,
         algorithm,
         latestRoute,
         comparisonResults,
@@ -343,6 +538,7 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setShowTomTomLayer,
         busyGraph,
         busyRoute,
+        busyHospitals,
         busyTraffic,
         busyCompare,
         busyBenchmark,
@@ -354,8 +550,11 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
         loadPuneGraph,
         setSource,
         setDestination,
+        selectHospitalDestination,
         selectCustomPuneLocation,
         clearCustomLocation,
+        scanNearestHospitals,
+        routeEmergencyQuickestHospital,
         setAlgorithm,
         computeRoute,
         syncPuneLiveTraffic,

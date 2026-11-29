@@ -14,6 +14,8 @@ import type {
   GraphGenerateRequest,
   HealthResponse,
   Node,
+  PuneNearestHospitalsRequest,
+  PuneNearestHospitalsResponse,
   PuneSearchResponse,
   PuneSnapRequest,
   PuneSnapResponse,
@@ -125,6 +127,24 @@ export const mockApi: ResQRouteClient = {
     connector_geom: [[req.lon, req.lat]],
     connector_distance_km: 0,
     connector_duration_min: 0,
+  }),
+
+  findNearestPuneHospitals: async (
+    req: PuneNearestHospitalsRequest
+  ): Promise<PuneNearestHospitalsResponse> => ({
+    source: {
+      lat: req.lat ?? 18.5204,
+      lon: req.lon ?? 73.8567,
+      label: req.label ?? 'Mock Location',
+      nearest_node_id: req.source_node_id ?? 0,
+      nearest_node_label: 'Mock Node',
+      connector_geom: [],
+      connector_distance_km: 0,
+      connector_duration_min: 0,
+    },
+    algorithm: req.algorithm ?? 'astar',
+    quickest_hospital_id: null,
+    hospitals: [],
   }),
 
   computeRoute: async (req: RouteComputeRequest): Promise<RouteComputeResponse> => {

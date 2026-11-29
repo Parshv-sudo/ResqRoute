@@ -9,12 +9,20 @@ from fastapi import APIRouter, HTTPException, Query
 from app.schemas.models import (
     CityGraph,
     GraphGenerateRequest,
+    PuneNearestHospitalsRequest,
+    PuneNearestHospitalsResponse,
     PuneSearchResponse,
     PuneSnapRequest,
     PuneSnapResponse,
 )
+from app.services.engine_service import (
+    EngineExecutionError,
+    EngineTimeoutError,
+    EngineUnavailableError,
+)
 from app.services.graph_service import InvalidGridConfigurationError, generate_city_graph
 from app.services.pune_service import (
+    find_nearest_pune_hospitals,
     load_pune_graph,
     search_pune_locations,
     snap_pune_coordinate,
@@ -72,6 +80,29 @@ def snap_pune_point(req: PuneSnapRequest) -> PuneSnapResponse:
     except NoGraphLoadedError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return PuneSnapResponse(**result)
+
+
+@router.post("/pune/nearest-hospitals", response_model=PuneNearestHospitalsResponse)
+def nearest_pune_hospitals(req: PuneNearestHospitalsRequest) -> PuneNearestHospitalsResponse:
+    """Snap user's Pune location and rank Pune hospitals by live C++17 route ETA."""
+    try:
+        result = find_nearest_pune_hospitals(
+            traffic_state,
+            lat=req.lat,
+            lon=req.lon,
+            label=req.label,
+            source_node_id=req.source_node_id,
+            algorithm=req.algorithm,
+        )
+    except (NoGraphLoadedError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except EngineTimeoutError as exc:
+        raise HTTPException(status_code=504, detail=str(exc)) from exc
+    except EngineUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except EngineExecutionError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    return PuneNearestHospitalsResponse(**result)
 
 
 @router.get("/current", response_model=CityGraph)

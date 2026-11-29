@@ -15,6 +15,8 @@ export const CityNetworkPage: React.FC = () => {
     destination,
     customSource,
     customDestination,
+    nearestHospitals,
+    quickestHospitalId,
     algorithm,
     latestRoute,
     lastTrafficSync,
@@ -23,11 +25,14 @@ export const CityNetworkPage: React.FC = () => {
     setTomtomApiKey,
     setShowTomTomLayer,
     busyRoute,
+    busyHospitals,
     busyTraffic,
     setSource,
     setDestination,
+    selectHospitalDestination,
     selectCustomPuneLocation,
     clearCustomLocation,
+    routeEmergencyQuickestHospital,
     setAlgorithm,
     computeRoute,
     syncPuneLiveTraffic,
@@ -35,12 +40,14 @@ export const CityNetworkPage: React.FC = () => {
     busyGraph,
   } = useResQ();
 
-  const [pickMode, setPickMode] = useState<MapPickMode>('destination');
+  const [pickMode, setPickMode] = useState<MapPickMode>('source');
   const [selectedEdgeId, setSelectedEdgeId] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [searchResults, setSearchResults] = useState<PuneSearchCandidate[]>([]);
   const [searchingPlace, setSearchingPlace] = useState<boolean>(false);
   const [searchError, setSearchError] = useState<string | null>(null);
+  const [locatingGps, setLocatingGps] = useState<boolean>(false);
+  const [gpsStatus, setGpsStatus] = useState<string | null>(null);
 
   const selectedEdge: Edge | null = useMemo(() => {
     if (!graph || selectedEdgeId === null) return null;
@@ -111,6 +118,35 @@ export const CityNetworkPage: React.FC = () => {
     setSearchResults([]);
     setSearchQuery('');
     setSearchError(null);
+    setGpsStatus(null);
+  };
+
+  const handleUseMyGps = () => {
+    if (!navigator.geolocation) {
+      setGpsStatus('Geolocation unavailable in this browser. Search or click the Pune map.');
+      return;
+    }
+    setLocatingGps(true);
+    setGpsStatus(null);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const { latitude, longitude } = pos.coords;
+        setLocatingGps(false);
+        if (latitude < 18.30 || latitude > 18.75 || longitude < 73.65 || longitude > 74.10) {
+          setGpsStatus(
+            `GPS (${latitude.toFixed(4)}, ${longitude.toFixed(4)}) is outside Pune bounds — search or click any Pune street instead.`
+          );
+          return;
+        }
+        await selectCustomPuneLocation(latitude, longitude, 'source', 'My GPS Location');
+        setGpsStatus(`GPS locked in Pune (${latitude.toFixed(4)}, ${longitude.toFixed(4)})`);
+      },
+      (err) => {
+        setLocatingGps(false);
+        setGpsStatus(err.message || 'Location permission denied. Search or click the Pune map.');
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
   };
 
   if (!graph) {
@@ -170,7 +206,7 @@ export const CityNetworkPage: React.FC = () => {
 
             <label className="block">
               <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#62ff96]">
-                Source {isPune ? 'Landmark' : 'Node'}
+                {isPune ? 'My Location (Nearest Node)' : 'Source Node'}
               </span>
               {isPune ? (
                 <select
@@ -201,19 +237,32 @@ export const CityNetworkPage: React.FC = () => {
 
             <label className="block">
               <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#ff3d71]">
-                Destination {isPune ? 'Hospital / Chowk' : 'Node'}
+                {isPune ? 'Destination Hospital' : 'Destination Node'}
               </span>
               {isPune ? (
                 <select
                   value={destination}
                   onChange={(e) => setDestination(Number(e.target.value))}
-                  className="mt-1 block max-w-[210px] rounded-md border border-[#3b494c]/70 bg-[#0a0e1a] px-2.5 py-1.5 font-mono text-xs text-[#dfe1f4] focus:border-[#ff3d71] focus:outline-none"
+                  className="mt-1 block max-w-[230px] rounded-md border border-[#3b494c]/70 bg-[#0a0e1a] px-2.5 py-1.5 font-mono text-xs text-[#dfe1f4] focus:border-[#ff3d71] focus:outline-none"
                 >
-                  {graph.nodes.map((n) => (
-                    <option key={n.id} value={n.id}>
-                      {n.label} (#{n.id})
-                    </option>
-                  ))}
+                  {nearestHospitals.length > 0 && (
+                    <optgroup label="Pune Hospitals (Ranked by Live ETA)">
+                      {nearestHospitals.map((h) => (
+                        <option key={`h-${h.node_id}`} value={h.node_id}>
+                          {h.is_quickest ? '★ ' : ''}
+                          {h.label}
+                          {h.eta_min !== null ? ` · ${h.eta_min.toFixed(1)} min` : ' · Unreachable'}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                  <optgroup label="All Pune Nodes & Landmarks">
+                    {graph.nodes.map((n) => (
+                      <option key={n.id} value={n.id}>
+                        {n.label} (#{n.id})
+                      </option>
+                    ))}
+                  </optgroup>
                 </select>
               ) : (
                 <input
@@ -238,48 +287,73 @@ export const CityNetworkPage: React.FC = () => {
             >
               {busyRoute ? 'Computing…' : 'Recompute'}
             </button>
+
+            {isPune && (
+              <button
+                type="button"
+                disabled={busyHospitals || busyRoute}
+                onClick={() => void routeEmergencyQuickestHospital()}
+                className="rounded-lg bg-gradient-to-r from-[#ff3d71] to-[#ff6b4a] px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-[0_0_16px_rgba(255,61,113,0.45)] hover:brightness-110 disabled:opacity-50"
+                title="Emergency Dispatch: Find and route to the nearest quickest hospital in Pune"
+              >
+                {busyHospitals || busyRoute ? 'Dispatching…' : 'Emergency: Quickest Hospital'}
+              </button>
+            )}
           </div>
 
           {/* Map click mode */}
           <div className="flex items-center gap-1.5 font-mono">
             <span className="mr-1 text-[11px] text-[#849396]">Map Click Sets:</span>
-            {(['source', 'destination', 'inspect'] as const).map((m) => (
+            {([
+              { id: 'source', label: 'My Location' },
+              { id: 'destination', label: 'Hospital / Dest' },
+              { id: 'inspect', label: 'Inspect' },
+            ] as const).map((m) => (
               <button
-                key={m}
+                key={m.id}
                 type="button"
-                onClick={() => setPickMode(m)}
-                className={`rounded-md border px-2.5 py-1 text-xs capitalize transition ${
-                  pickMode === m
-                    ? m === 'source'
+                onClick={() => setPickMode(m.id)}
+                className={`rounded-md border px-2.5 py-1 text-xs transition ${
+                  pickMode === m.id
+                    ? m.id === 'source'
                       ? 'border-[#05e777]/60 bg-[#05e777]/15 text-[#62ff96]'
-                      : m === 'destination'
+                      : m.id === 'destination'
                         ? 'border-[#ff3d71]/60 bg-[#ff3d71]/15 text-[#ffb4ab]'
                         : 'border-[#00e5ff]/60 bg-[#00e5ff]/15 text-[#c3f5ff]'
                     : 'border-[#3b494c]/60 bg-[#0a0e1a] text-[#bac9cc] hover:bg-[#262937]'
                 }`}
               >
-                {m}
+                {m.label}
               </button>
             ))}
           </div>
         </div>
 
-        {/* Search Any Pune Location + Live TomTom Traffic */}
+        {/* Give My Current Location + Search Pune + Live TomTom Traffic */}
         {isPune && (
           <div className="space-y-2.5 border-t border-[#3b494c]/35 pt-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              {/* Any-location Pune search bar */}
-              <div className="relative flex-1 min-w-[280px] max-w-xl">
-                <form onSubmit={(e) => void handlePuneSearch(e)} className="flex items-center gap-2">
+              {/* GPS + Any-location Pune search bar */}
+              <div className="relative flex-1 min-w-[300px] max-w-2xl">
+                <form onSubmit={(e) => void handlePuneSearch(e)} className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={locatingGps || busyHospitals}
+                    onClick={handleUseMyGps}
+                    className="shrink-0 rounded-md border border-[#05e777]/55 bg-[#05e777]/15 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-[#62ff96] hover:bg-[#05e777]/25 disabled:opacity-50"
+                    title="Use browser GPS location in Pune"
+                  >
+                    {locatingGps ? 'Locating…' : 'Use My GPS'}
+                  </button>
                   <input
                     type="text"
-                    placeholder="Search any Pune destination or place (e.g. Shaniwar Wada, MIT WPU, FC Road)…"
+                    placeholder="Enter my current location in Pune (e.g. Baner, Kothrud, FC Road, Hadapsar)…"
                     value={searchQuery}
                     onChange={(e) => {
                       setSearchQuery(e.target.value);
                       if (searchError) setSearchError(null);
                     }}
-                    className="flex-1 rounded-md border border-[#3b494c]/70 bg-[#0a0e1a] px-3 py-1.5 font-mono text-[11px] text-[#dfe1f4] placeholder:text-[#849396] focus:border-[#00e5ff] focus:outline-none"
+                    className="flex-1 min-w-[200px] rounded-md border border-[#3b494c]/70 bg-[#0a0e1a] px-3 py-1.5 font-mono text-[11px] text-[#dfe1f4] placeholder:text-[#849396] focus:border-[#00e5ff] focus:outline-none"
                   />
                   <button
                     type="submit"
@@ -290,6 +364,9 @@ export const CityNetworkPage: React.FC = () => {
                   </button>
                 </form>
 
+                {gpsStatus && (
+                  <div className="mt-1 font-mono text-[10px] text-[#ffe082]">{gpsStatus}</div>
+                )}
                 {searchError && (
                   <div className="mt-1 font-mono text-[10px] text-[#ffb4ab]">{searchError}</div>
                 )}
@@ -297,7 +374,7 @@ export const CityNetworkPage: React.FC = () => {
                 {searchResults.length > 0 && (
                   <div className="mt-1.5 max-h-56 overflow-y-auto rounded-lg border border-[#00e5ff]/40 bg-[#0a0e1a]/95 p-1.5 shadow-xl space-y-1">
                     <div className="flex items-center justify-between px-2 py-0.5 font-mono text-[10px] text-[#849396]">
-                      <span>Select a Pune result to snap onto the routing graph</span>
+                      <span>Set as your Current Location to rank nearest Pune hospitals &amp; ETA</span>
                       <button
                         type="button"
                         onClick={() => setSearchResults([])}
@@ -323,9 +400,9 @@ export const CityNetworkPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => void handlePickCandidate(cand, 'source')}
-                            className="rounded border border-[#05e777]/50 bg-[#05e777]/15 px-2 py-1 font-semibold text-[#62ff96] hover:bg-[#05e777]/25"
+                            className="rounded border border-[#05e777]/60 bg-[#05e777]/20 px-2 py-1 font-semibold text-[#62ff96] hover:bg-[#05e777]/30"
                           >
-                            Set Source
+                            Set My Location
                           </button>
                           <button
                             type="button"
@@ -452,8 +529,94 @@ export const CityNetworkPage: React.FC = () => {
           />
         </div>
 
-        {/* Right telemetry & traffic simulation panel */}
+        {/* Right nearest hospitals ETA selector + telemetry panel */}
         <div className="xl:col-span-4 space-y-4">
+          {/* Nearest Hospitals & ETA Picker */}
+          {isPune && (
+            <div className="rounded-xl tac-panel p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-display text-xs font-bold uppercase tracking-wider text-[#dfe1f4]">
+                    Nearest Pune Hospitals &amp; ETA
+                  </h2>
+                  <p className="font-mono text-[10px] text-[#849396] truncate">
+                    From: {customSource?.label ?? graph.nodes[source]?.label ?? `Node ${source}`}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={busyHospitals || busyRoute}
+                  onClick={() => void routeEmergencyQuickestHospital()}
+                  className="shrink-0 rounded-md bg-gradient-to-r from-[#ff3d71] to-[#ff6b4a] px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-white shadow-[0_0_12px_rgba(255,61,113,0.4)] hover:brightness-110 disabled:opacity-50"
+                >
+                  {busyHospitals ? 'Scanning…' : 'Emergency #1'}
+                </button>
+              </div>
+
+              {nearestHospitals.length === 0 ? (
+                <p className="font-mono text-[11px] text-[#849396]">
+                  {busyHospitals ? 'Calculating hospital ETAs…' : 'Pick or search your Pune location to rank hospitals.'}
+                </p>
+              ) : (
+                <div className="max-h-72 overflow-y-auto space-y-1.5 pr-1">
+                  {nearestHospitals.map((h, idx) => {
+                    const isSelected = !customDestination && destination === h.node_id;
+                    const isQuickest = h.node_id === quickestHospitalId || h.is_quickest;
+                    return (
+                      <button
+                        key={h.node_id}
+                        type="button"
+                        disabled={!h.reachable || busyRoute}
+                        onClick={() => void selectHospitalDestination(h.node_id)}
+                        className={`w-full rounded-lg border px-2.5 py-2 text-left transition ${
+                          isSelected
+                            ? 'border-[#00e5ff] bg-[#00e5ff]/12 shadow-[0_0_12px_rgba(0,229,255,0.18)]'
+                            : 'border-[#3b494c]/55 tac-subpanel hover:border-[#00e5ff]/55'
+                        } disabled:opacity-45`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="min-w-0 flex items-center gap-1.5">
+                            <span className="font-mono text-[10px] font-bold text-[#849396]">
+                              #{idx + 1}
+                            </span>
+                            <span className="truncate font-mono text-[11px] font-semibold text-[#dfe1f4]">
+                              {h.label}
+                            </span>
+                          </div>
+                          <span
+                            className={`shrink-0 font-mono text-xs font-bold tabular-nums ${
+                              isQuickest ? 'text-[#62ff96]' : 'text-[#00e5ff]'
+                            }`}
+                          >
+                            {h.eta_min !== null ? `${h.eta_min.toFixed(1)} min` : 'Unreachable'}
+                          </span>
+                        </div>
+                        <div className="mt-1 flex items-center justify-between gap-2 font-mono text-[10px]">
+                          <span className="truncate text-[#849396]">
+                            {h.area}
+                            {h.distance_km !== null ? ` · ${h.distance_km.toFixed(1)} km` : ''}
+                          </span>
+                          <div className="flex shrink-0 items-center gap-1">
+                            {isQuickest && (
+                              <span className="rounded bg-[#ff3d71]/25 px-1.5 py-0.5 text-[9px] font-bold text-[#ffb4ab]">
+                                QUICKEST
+                              </span>
+                            )}
+                            {isSelected && (
+                              <span className="rounded bg-[#00e5ff]/25 px-1.5 py-0.5 text-[9px] font-bold text-[#c3f5ff]">
+                                SELECTED
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Active route metrics */}
           <div className="rounded-xl tac-panel p-4 space-y-3">
             <div className="flex items-center justify-between">

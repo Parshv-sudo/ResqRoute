@@ -8,6 +8,8 @@ import type {
   DispatchAssignResponse,
   GraphGenerateRequest,
   HealthResponse,
+  PuneHospitalEta,
+  PuneNearestHospitalsResponse,
   PuneSnapResponse,
   PuneTrafficStatusResponse,
   RouteComputeResponse,
@@ -21,6 +23,8 @@ export interface ResQContextValue {
   destination: number;
   customSource: PuneSnapResponse | null;
   customDestination: PuneSnapResponse | null;
+  nearestHospitals: PuneHospitalEta[];
+  quickestHospitalId: number | null;
   algorithm: Algorithm;
   latestRoute: RouteComputeResponse | null;
   comparisonResults: RouteComputeResponse[];
@@ -33,6 +37,7 @@ export interface ResQContextValue {
   setShowTomTomLayer: (show: boolean) => void;
   busyGraph: boolean;
   busyRoute: boolean;
+  busyHospitals: boolean;
   busyTraffic: boolean;
   busyCompare: boolean;
   busyBenchmark: boolean;
@@ -44,6 +49,7 @@ export interface ResQContextValue {
   loadPuneGraph: () => Promise<void>;
   setSource: (nodeId: number) => void;
   setDestination: (nodeId: number) => void;
+  selectHospitalDestination: (hospitalNodeId: number) => Promise<RouteComputeResponse | null>;
   selectCustomPuneLocation: (
     lat: number,
     lon: number,
@@ -51,6 +57,17 @@ export interface ResQContextValue {
     label?: string
   ) => Promise<PuneSnapResponse | null>;
   clearCustomLocation: (role: 'source' | 'destination') => void;
+  scanNearestHospitals: (opts?: {
+    lat?: number;
+    lon?: number;
+    label?: string;
+    sourceNodeId?: number;
+  }) => Promise<PuneNearestHospitalsResponse | null>;
+  routeEmergencyQuickestHospital: (opts?: {
+    lat?: number;
+    lon?: number;
+    label?: string;
+  }) => Promise<PuneHospitalEta | null>;
   setAlgorithm: (alg: Algorithm) => void;
   computeRoute: (alg?: Algorithm, src?: number, dst?: number) => Promise<RouteComputeResponse | null>;
   syncPuneLiveTraffic: (apiKeyOverride?: string) => Promise<PuneTrafficStatusResponse | null>;
