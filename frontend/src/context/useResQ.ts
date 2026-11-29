@@ -8,6 +8,8 @@ import type {
   DispatchAssignResponse,
   GraphGenerateRequest,
   HealthResponse,
+  PunePreset,
+  PuneTrafficStatusResponse,
   RouteComputeResponse,
 } from '../types/contracts';
 
@@ -22,6 +24,11 @@ export interface ResQContextValue {
   comparisonResults: RouteComputeResponse[];
   benchmarkResult: BenchmarkRunResponse | null;
   dispatchResult: DispatchAssignResponse | null;
+  lastTrafficSync: PuneTrafficStatusResponse | null;
+  tomtomApiKey: string;
+  showTomTomLayer: boolean;
+  setTomtomApiKey: (key: string) => void;
+  setShowTomTomLayer: (show: boolean) => void;
   busyGraph: boolean;
   busyRoute: boolean;
   busyTraffic: boolean;
@@ -32,12 +39,15 @@ export interface ResQContextValue {
   clearError: () => void;
   refreshHealth: () => Promise<void>;
   generateGraph: (req: GraphGenerateRequest) => Promise<void>;
+  loadPuneGraph: () => Promise<void>;
   setSource: (nodeId: number) => void;
   setDestination: (nodeId: number) => void;
   setAlgorithm: (alg: Algorithm) => void;
   computeRoute: (alg?: Algorithm, src?: number, dst?: number) => Promise<RouteComputeResponse | null>;
   applyRoadCongestion: (edgeIds: number[], multiplier: number) => Promise<void>;
   applyRoadBlock: (edgeIds: number[], blocked: boolean) => Promise<void>;
+  applyTrafficPreset: (preset: PunePreset) => Promise<void>;
+  syncPuneLiveTraffic: (apiKeyOverride?: string) => Promise<PuneTrafficStatusResponse | null>;
   resetAllTraffic: () => Promise<void>;
   runComparison: (algorithms: Algorithm[], src?: number, dst?: number) => Promise<void>;
   runBenchmark: (req: BenchmarkRunRequest) => Promise<void>;

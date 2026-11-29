@@ -1,10 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  CityGraphSVG,
-  type ExtraRouteOverlay,
-  type NodeBadgeMarker,
-} from '../components/CityGraphSVG';
+import type { ExtraRouteOverlay, NodeBadgeMarker } from '../components/CityGraphSVG';
+import { PuneMap3D } from '../components/PuneMap3D';
 import { useResQ } from '../context/useResQ';
 import type { DispatchAlgorithm, DispatchStrategy } from '../types/contracts';
 
@@ -19,13 +16,42 @@ function parseNodeList(raw: string, maxNode: number): number[] {
 }
 
 export const FleetDispatchPage: React.FC = () => {
-  const { graph, dispatchResult, busyDispatch, runDispatch, generateGraph, busyGraph } = useResQ();
+  const {
+    graph,
+    dispatchResult,
+    tomtomApiKey,
+    showTomTomLayer,
+    busyDispatch,
+    runDispatch,
+    loadPuneGraph,
+    busyGraph,
+  } = useResQ();
 
-  const [ambulancesInput, setAmbulancesInput] = useState<string>('0, 9, 90');
-  const [incidentsInput, setIncidentsInput] = useState<string>('44, 77, 99');
+  const [ambulancesInput, setAmbulancesInput] = useState<string>('26, 10, 16');
+  const [incidentsInput, setIncidentsInput] = useState<string>('32, 19, 36');
   const [alg, setAlg] = useState<DispatchAlgorithm>('astar');
   const [strategy, setStrategy] = useState<DispatchStrategy>('optimal');
   const [formError, setFormError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!graph) return;
+    if (graph.meta?.map_mode === 'pune') {
+      const findId = (needle: string, fallback: number) =>
+        graph.nodes.find((n) => n.label.toLowerCase().includes(needle))?.id ?? fallback;
+      const ambs = [
+        findId('sassoon', 0),
+        findId('karve statue', 10),
+        findId('viman', 16),
+      ].filter((v, idx, arr) => arr.indexOf(v) === idx);
+      const incs = [
+        findId('nal stop', 32),
+        findId('swargate', 19),
+        findId('bund garden chowk', 36),
+      ].filter((v, idx, arr) => arr.indexOf(v) === idx);
+      setAmbulancesInput(ambs.join(', '));
+      setIncidentsInput(incs.join(', '));
+    }
+  }, [graph?.node_count, graph?.meta?.map_mode, graph]);
 
   const ambulanceNodes = useMemo(
     () => (graph ? parseNodeList(ambulancesInput, graph.node_count - 1) : []),
@@ -61,18 +87,18 @@ export const FleetDispatchPage: React.FC = () => {
   if (!graph) {
     return (
       <div className="rounded-xl tac-panel p-8 text-center space-y-3">
-        <h1 className="font-display text-lg font-bold text-[#dfe1f4]">No City Network Loaded</h1>
+        <h1 className="font-display text-lg font-bold text-[#dfe1f4]">No Pune Road Network Loaded</h1>
         <p className="text-xs text-[#bac9cc]">
-          Generate a city graph first to run C++17 Multi-Ambulance Fleet Dispatch.
+          Load the Pune city network first to run C++17 Multi-Ambulance Fleet Dispatch on real Pune streets.
         </p>
         <div className="flex items-center justify-center gap-3 pt-2">
           <button
             type="button"
             disabled={busyGraph}
-            onClick={() => void generateGraph({ node_count: 100, seed: 42, density: 0.15 })}
+            onClick={() => void loadPuneGraph()}
             className="rounded-lg bg-[#00e5ff] px-4 py-2 font-mono text-xs font-bold text-[#00363d] shadow-glow-cyan hover:bg-[#c3f5ff]"
           >
-            {busyGraph ? 'Generating…' : 'Quick Generate (100 Nodes)'}
+            {busyGraph ? 'Loading Pune Map…' : 'Load Real Pune 3D Map'}
           </button>
           <Link
             to="/"
@@ -106,10 +132,10 @@ export const FleetDispatchPage: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h1 className="font-display text-lg font-bold text-[#dfe1f4]">
-              Multi-Ambulance Fleet Dispatch
+              Pune Multi-Ambulance Fleet Dispatch
             </h1>
             <p className="text-xs text-[#bac9cc]">
-              Computes optimal routes in C++17 and matches ambulances to incidents via{' '}
+              Computes optimal routes across Pune corridors in C++17 and matches ambulances to incidents via{' '}
               <span className="font-mono text-[#00e5ff]">Bitmask DP O(I·2^A)</span> or Greedy nearest.
             </p>
           </div>
@@ -125,7 +151,7 @@ export const FleetDispatchPage: React.FC = () => {
         <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
           <label className="md:col-span-4 block">
             <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#62ff96]">
-              Ambulance Station Nodes (max 10)
+              Ambulance Station IDs (max 10)
             </span>
             <input
               type="text"
@@ -137,7 +163,7 @@ export const FleetDispatchPage: React.FC = () => {
 
           <label className="md:col-span-4 block">
             <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#ff3d71]">
-              Emergency Incident Nodes (max 10)
+              Emergency Incident IDs (max 10)
             </span>
             <input
               type="text"
@@ -186,7 +212,7 @@ export const FleetDispatchPage: React.FC = () => {
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <div className="xl:col-span-8">
-          <CityGraphSVG
+          <PuneMap3D
             graph={graph}
             source={0}
             destination={0}
@@ -196,6 +222,8 @@ export const FleetDispatchPage: React.FC = () => {
             hideSingleEndpoints={true}
             pickMode="inspect"
             selectedEdgeId={null}
+            tomtomApiKey={tomtomApiKey}
+            showTomTomLayer={showTomTomLayer}
             onSelectSource={() => undefined}
             onSelectDestination={() => undefined}
             onSelectEdge={() => undefined}
@@ -211,7 +239,7 @@ export const FleetDispatchPage: React.FC = () => {
             {!dispatchResult ? (
               <p className="text-xs text-[#bac9cc]">
                 Click <span className="font-mono font-semibold text-[#00e5ff]">Assign Ambulances</span> to
-                compute optimal fleet routes on the current live traffic network.
+                compute optimal fleet routes on the real Pune road network.
               </p>
             ) : !dispatchResult.success ? (
               <div className="rounded-lg border border-[#ff3d71]/45 bg-[#93000a]/25 p-3 text-xs text-[#ffb4ab]">
@@ -255,20 +283,23 @@ export const FleetDispatchPage: React.FC = () => {
                       key={`${a.ambulance_node}-${a.incident_node}-${idx}`}
                       className="rounded-lg tac-subpanel p-2.5 font-mono text-xs"
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="flex items-center gap-2 font-semibold text-[#dfe1f4]">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-2 font-semibold text-[#dfe1f4] truncate">
                           <span
-                            className="inline-block h-2.5 w-2.5 rounded-full"
+                            className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
                             style={{ backgroundColor: ROUTE_COLORS[idx % ROUTE_COLORS.length] }}
                           />
-                          AMB {a.ambulance_node} → INC {a.incident_node}
+                          <span className="truncate">
+                            {graph.nodes[a.ambulance_node]?.label ?? `AMB ${a.ambulance_node}`} →{' '}
+                            {graph.nodes[a.incident_node]?.label ?? `INC ${a.incident_node}`}
+                          </span>
                         </span>
-                        <span className="text-[#00e5ff] font-semibold">
+                        <span className="shrink-0 text-[#00e5ff] font-semibold">
                           {a.total_cost?.toFixed(2)} min
                         </span>
                       </div>
                       <div className="mt-1 text-[11px] text-[#849396]">
-                        {a.path_distance_km?.toFixed(2)} km · {(a.path?.length ?? 1) - 1} hops
+                        {a.path_distance_km?.toFixed(2)} km · {(a.path?.length ?? 1) - 1} segments
                       </div>
                     </div>
                   ))}

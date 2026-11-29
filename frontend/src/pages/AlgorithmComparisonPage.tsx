@@ -25,7 +25,7 @@ export const AlgorithmComparisonPage: React.FC = () => {
     comparisonResults,
     busyCompare,
     runComparison,
-    generateGraph,
+    loadPuneGraph,
     busyGraph,
   } = useResQ();
 
@@ -66,19 +66,19 @@ export const AlgorithmComparisonPage: React.FC = () => {
   if (!graph) {
     return (
       <div className="rounded-xl tac-panel p-8 text-center space-y-3">
-        <h1 className="font-display text-lg font-bold text-[#dfe1f4]">No City Network Loaded</h1>
+        <h1 className="font-display text-lg font-bold text-[#dfe1f4]">No Pune Road Network Loaded</h1>
         <p className="text-xs text-[#bac9cc]">
-          Generate a city graph first to compare Dijkstra, A*, D* Lite, BFS baseline, and
-          Floyd-Warshall on identical source/destination queries.
+          Load the Pune city network first to compare Dijkstra, A*, D* Lite, BFS baseline, and
+          Floyd-Warshall on identical Pune hospital &amp; corridor queries.
         </p>
         <div className="flex items-center justify-center gap-3 pt-2">
           <button
             type="button"
             disabled={busyGraph}
-            onClick={() => void generateGraph({ node_count: 100, seed: 42, density: 0.15 })}
+            onClick={() => void loadPuneGraph()}
             className="rounded-lg bg-[#00e5ff] px-4 py-2 font-mono text-xs font-bold text-[#00363d] shadow-glow-cyan hover:bg-[#c3f5ff]"
           >
-            {busyGraph ? 'Generating…' : 'Quick Generate (100 Nodes)'}
+            {busyGraph ? 'Loading Pune Map…' : 'Load Real Pune 3D Map'}
           </button>
           <Link
             to="/"
@@ -90,6 +90,10 @@ export const AlgorithmComparisonPage: React.FC = () => {
       </div>
     );
   }
+
+  const isPune = graph.meta?.map_mode === 'pune';
+  const srcLabel = graph.nodes[source]?.label ?? `Node ${source}`;
+  const dstLabel = graph.nodes[destination]?.label ?? `Node ${destination}`;
 
   return (
     <div className="space-y-5">
@@ -103,7 +107,7 @@ export const AlgorithmComparisonPage: React.FC = () => {
             <p className="text-xs text-[#bac9cc]">
               Executes every selected C++17 algorithm on the exact same graph snapshot and{' '}
               <span className="font-mono text-[#00e5ff]">
-                ({source} → {destination})
+                ({srcLabel} → {dstLabel})
               </span>{' '}
               query.
             </p>
@@ -122,36 +126,64 @@ export const AlgorithmComparisonPage: React.FC = () => {
         <div className="flex flex-wrap items-end gap-4">
           <label className="block">
             <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#62ff96]">
-              Source
+              Source {isPune ? 'Landmark' : ''}
             </span>
-            <input
-              type="number"
-              min={0}
-              max={graph.node_count - 1}
-              value={source}
-              onChange={(e) =>
-                setSource(Math.min(graph.node_count - 1, Math.max(0, Number(e.target.value) || 0)))
-              }
-              className="mt-1 block w-24 rounded-md border border-[#3b494c]/70 bg-[#0a0e1a] px-2.5 py-1.5 font-mono text-xs text-[#dfe1f4] focus:border-[#05e777] focus:outline-none"
-            />
+            {isPune ? (
+              <select
+                value={source}
+                onChange={(e) => setSource(Number(e.target.value))}
+                className="mt-1 block max-w-[220px] rounded-md border border-[#3b494c]/70 bg-[#0a0e1a] px-2.5 py-1.5 font-mono text-xs text-[#dfe1f4] focus:border-[#05e777] focus:outline-none"
+              >
+                {graph.nodes.map((n) => (
+                  <option key={n.id} value={n.id}>
+                    {n.label} (#{n.id})
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                type="number"
+                min={0}
+                max={graph.node_count - 1}
+                value={source}
+                onChange={(e) =>
+                  setSource(Math.min(graph.node_count - 1, Math.max(0, Number(e.target.value) || 0)))
+                }
+                className="mt-1 block w-24 rounded-md border border-[#3b494c]/70 bg-[#0a0e1a] px-2.5 py-1.5 font-mono text-xs text-[#dfe1f4] focus:border-[#05e777] focus:outline-none"
+              />
+            )}
           </label>
 
           <label className="block">
             <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#ff3d71]">
-              Destination
+              Destination {isPune ? 'Landmark' : ''}
             </span>
-            <input
-              type="number"
-              min={0}
-              max={graph.node_count - 1}
-              value={destination}
-              onChange={(e) =>
-                setDestination(
-                  Math.min(graph.node_count - 1, Math.max(0, Number(e.target.value) || 0))
-                )
-              }
-              className="mt-1 block w-24 rounded-md border border-[#3b494c]/70 bg-[#0a0e1a] px-2.5 py-1.5 font-mono text-xs text-[#dfe1f4] focus:border-[#ff3d71] focus:outline-none"
-            />
+            {isPune ? (
+              <select
+                value={destination}
+                onChange={(e) => setDestination(Number(e.target.value))}
+                className="mt-1 block max-w-[220px] rounded-md border border-[#3b494c]/70 bg-[#0a0e1a] px-2.5 py-1.5 font-mono text-xs text-[#dfe1f4] focus:border-[#ff3d71] focus:outline-none"
+              >
+                {graph.nodes.map((n) => (
+                  <option key={n.id} value={n.id}>
+                    {n.label} (#{n.id})
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                type="number"
+                min={0}
+                max={graph.node_count - 1}
+                value={destination}
+                onChange={(e) =>
+                  setDestination(
+                    Math.min(graph.node_count - 1, Math.max(0, Number(e.target.value) || 0))
+                  )
+                }
+                className="mt-1 block w-24 rounded-md border border-[#3b494c]/70 bg-[#0a0e1a] px-2.5 py-1.5 font-mono text-xs text-[#dfe1f4] focus:border-[#ff3d71] focus:outline-none"
+              />
+            )}
           </label>
 
           <div className="flex flex-wrap items-center gap-2 pb-1">

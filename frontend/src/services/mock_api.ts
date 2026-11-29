@@ -14,6 +14,8 @@ import type {
   GraphGenerateRequest,
   HealthResponse,
   Node,
+  PunePreset,
+  PuneTrafficStatusResponse,
   ResQRouteClient,
   RouteComputeRequest,
   RouteComputeResponse,
@@ -100,6 +102,11 @@ export const mockApi: ResQRouteClient = {
     return structuredClone(mockGraph);
   },
 
+  loadPuneGraph: async (): Promise<CityGraph> => {
+    mockGraph = buildMockGrid({ node_count: 35, seed: 2026 });
+    return structuredClone(mockGraph);
+  },
+
   getCurrentGraph: async (): Promise<CityGraph> => {
     if (!mockGraph) throw new Error('No mock graph generated.');
     return structuredClone(mockGraph);
@@ -150,6 +157,34 @@ export const mockApi: ResQRouteClient = {
       error: null,
     };
   },
+
+  applyTrafficPreset: async (preset: PunePreset): Promise<PuneTrafficStatusResponse> => ({
+    success: true,
+    source: 'simulation_preset',
+    label: `Mock preset (${preset})`,
+    updated_edges: 0,
+    corridors_queried: 0,
+    avg_current_speed_kmh: null,
+    avg_free_flow_speed_kmh: null,
+    congested_edges: 0,
+    blocked_edges: 0,
+    synced_at: null,
+    graph: mockGraph ? structuredClone(mockGraph) : null,
+  }),
+
+  syncPuneLiveTraffic: async (): Promise<PuneTrafficStatusResponse> => ({
+    success: false,
+    source: 'free_flow',
+    label: 'Mock sync disabled',
+    updated_edges: 0,
+    corridors_queried: 0,
+    avg_current_speed_kmh: null,
+    avg_free_flow_speed_kmh: null,
+    congested_edges: 0,
+    blocked_edges: 0,
+    synced_at: null,
+    graph: null,
+  }),
 
   runBenchmark: async (req: BenchmarkRunRequest): Promise<BenchmarkRunResponse> => ({
     request_id: 'mock-dev-only',

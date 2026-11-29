@@ -6,6 +6,8 @@ import type {
   DispatchAssignResponse,
   GraphGenerateRequest,
   HealthResponse,
+  PunePreset,
+  PuneTrafficStatusResponse,
   ResQRouteClient,
   RouteComputeRequest,
   RouteComputeResponse,
@@ -64,6 +66,11 @@ export const api: ResQRouteClient = {
       body: JSON.stringify(req),
     }),
 
+  loadPuneGraph: () =>
+    requestJson<CityGraph>('/api/graph/pune', {
+      method: 'POST',
+    }),
+
   getCurrentGraph: () => requestJson<CityGraph>('/api/graph/current'),
 
   computeRoute: (req: RouteComputeRequest) =>
@@ -82,6 +89,18 @@ export const api: ResQRouteClient = {
     requestJson<TrafficUpdateResponse>('/api/traffic/block', {
       method: 'POST',
       body: JSON.stringify(req),
+    }),
+
+  applyTrafficPreset: (preset: PunePreset) =>
+    requestJson<PuneTrafficStatusResponse>('/api/traffic/preset', {
+      method: 'POST',
+      body: JSON.stringify({ preset }),
+    }),
+
+  syncPuneLiveTraffic: (apiKey?: string) =>
+    requestJson<PuneTrafficStatusResponse>('/api/traffic/pune-sync', {
+      method: 'POST',
+      body: JSON.stringify({ api_key: apiKey?.trim() || null }),
     }),
 
   runBenchmark: (req: BenchmarkRunRequest) =>

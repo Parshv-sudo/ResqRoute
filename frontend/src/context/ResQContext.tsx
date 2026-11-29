@@ -9,9 +9,23 @@ import type {
   DispatchAssignResponse,
   GraphGenerateRequest,
   HealthResponse,
+  PunePreset,
+  PuneTrafficStatusResponse,
   RouteComputeResponse,
 } from '../types/contracts';
 import { ResQContext } from './useResQ';
+
+const DEFAULT_PUNE_SRC = 26;
+const DEFAULT_PUNE_DST = 2;
+
+function pickDefaultPuneEndpoints(graph: CityGraph): { src: number; dst: number } {
+  const sassoon = graph.nodes.find((n) => n.label.toLowerCase().includes('sassoon'))?.id;
+  const deenanath = graph.nodes.find((n) => n.label.toLowerCase().includes('deenanath'))?.id;
+  const src = sassoon ?? (DEFAULT_PUNE_SRC < graph.node_count ? DEFAULT_PUNE_SRC : 0);
+  const dst =
+    deenanath ?? (DEFAULT_PUNE_DST < graph.node_count ? DEFAULT_PUNE_DST : Math.max(0, graph.node_count - 1));
+  return { src, dst };
+}
 
 function formatError(err: unknown): string {
   if (err instanceof ApiError) return `API Error (${err.status}): ${err.message}`;
@@ -23,13 +37,16 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [healthError, setHealthError] = useState<string | null>(null);
   const [graph, setGraph] = useState<CityGraph | null>(null);
-  const [source, setSourceState] = useState<number>(0);
-  const [destination, setDestinationState] = useState<number>(1);
+  const [source, setSourceState] = useState<number>(DEFAULT_PUNE_SRC);
+  const [destination, setDestinationState] = useState<number>(DEFAULT_PUNE_DST);
   const [algorithm, setAlgorithmState] = useState<Algorithm>('astar');
   const [latestRoute, setLatestRoute] = useState<RouteComputeResponse | null>(null);
   const [comparisonResults, setComparisonResults] = useState<RouteComputeResponse[]>([]);
   const [benchmarkResult, setBenchmarkResult] = useState<BenchmarkRunResponse | null>(null);
   const [dispatchResult, setDispatchResult] = useState<DispatchAssignResponse | null>(null);
+  const [lastTrafficSync, setLastTrafficSync] = useState<PuneTrafficStatusResponse | null>(null);
+  const [tomtomApiKey, setTomtomApiKey] = useState<string>('');
+  const [showTomTomLayer, setShowTomTomLayer] = useState<boolean>(false);
 
   const [busyGraph, setBusyGraph] = useState(false);
   const [busyRoute, setBusyRoute] = useState(false);
@@ -59,6 +76,31 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
     []
   );
 
+  const loadPuneGraph = useCallback(async () => {
+    setBusyGraph(true);
+    setActionError(null);
+    try {
+      const pune = await api.loadPuneGraph();
+      setGraph(pune);
+      const { src, dst } = pickDefaultPuneEndpoints(pune);
+      setSourceState(src);
+      setDestinationState(dst);
+      setComparisonResults([]);
+      setDispatchResult(null);
+      setLastTrafficSync(null);
+
+      const h = await api.health();
+      setHealth(h);
+      setHealthError(null);
+
+      await computeRouteInternal(algorithm, src, dst);
+    } catch (err) {
+      setActionError(formatError(err));
+    } finally {
+      setBusyGraph(false);
+    }
+  }, [algorithm, computeRouteInternal]);
+
   const refreshHealth = useCallback(async () => {
     try {
       const h = await api.health();
@@ -67,19 +109,30 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (h.graph_loaded) {
         const current = await api.getCurrentGraph();
         setGraph(current);
-        setDestinationState((prev) =>
-          prev >= current.node_count || prev === 0 ? current.node_count - 1 : prev
+        const isPune = current.meta?.map_mode === 'pune';
+        const defaults = isPune
+          ? pickDefaultPuneEndpoints(current)
+          : { src: 0, dst: Math.max(0, current.node_count - 1) };
+        setSourceState((prev) => (prev < current.node_count ? prev : defaults.src));
+        setDestinationState((prev) => (prev < current.node_count ? prev : defaults.dst));
+        await computeRouteInternal(
+          algorithm,
+          source < current.node_count ? source : defaults.src,
+          destination < current.node_count ? destination : defaults.dst
         );
+      } else {
+        await loadPuneGraph();
       }
     } catch (err) {
       setHealth(null);
       setHealthError(formatError(err));
     }
-  }, []);
+  }, [algorithm, computeRouteInternal, destination, loadPuneGraph, source]);
 
   useEffect(() => {
     void refreshHealth();
-  }, [refreshHealth]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const generateGraph = useCallback(
     async (req: GraphGenerateRequest) => {
@@ -182,6 +235,50 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
     [algorithm, computeRouteInternal, destination, graph, source]
   );
 
+  const applyTrafficPreset = useCallback(
+    async (preset: PunePreset) => {
+      if (!graph) return;
+      setBusyTraffic(true);
+      setActionError(null);
+      try {
+        const res = await api.applyTrafficPreset(preset);
+        if (res.graph) setGraph(res.graph);
+        else setGraph(await api.getCurrentGraph());
+        setLastTrafficSync(res);
+        await computeRouteInternal(algorithm, source, destination);
+      } catch (err) {
+        setActionError(formatError(err));
+      } finally {
+        setBusyTraffic(false);
+      }
+    },
+    [algorithm, computeRouteInternal, destination, graph, source]
+  );
+
+  const syncPuneLiveTraffic = useCallback(
+    async (apiKeyOverride?: string): Promise<PuneTrafficStatusResponse | null> => {
+      if (!graph) return null;
+      setBusyTraffic(true);
+      setActionError(null);
+      try {
+        const keyToSend = apiKeyOverride ?? tomtomApiKey;
+        const res = await api.syncPuneLiveTraffic(keyToSend);
+        if (res.graph) setGraph(res.graph);
+        else setGraph(await api.getCurrentGraph());
+        setLastTrafficSync(res);
+        if (keyToSend.trim()) setShowTomTomLayer(true);
+        await computeRouteInternal(algorithm, source, destination);
+        return res;
+      } catch (err) {
+        setActionError(formatError(err));
+        return null;
+      } finally {
+        setBusyTraffic(false);
+      }
+    },
+    [algorithm, computeRouteInternal, destination, graph, source, tomtomApiKey]
+  );
+
   const resetAllTraffic = useCallback(async () => {
     if (!graph) return;
     const congested = graph.edges.filter((e) => (e.congestion_multiplier ?? 1) > 1.0);
@@ -197,6 +294,7 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
       ]);
       const updated = await api.getCurrentGraph();
       setGraph(updated);
+      setLastTrafficSync(null);
       await computeRouteInternal(algorithm, source, destination);
     } catch (err) {
       setActionError(formatError(err));
@@ -267,6 +365,11 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
         comparisonResults,
         benchmarkResult,
         dispatchResult,
+        lastTrafficSync,
+        tomtomApiKey,
+        showTomTomLayer,
+        setTomtomApiKey,
+        setShowTomTomLayer,
         busyGraph,
         busyRoute,
         busyTraffic,
@@ -277,12 +380,15 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
         clearError,
         refreshHealth,
         generateGraph,
+        loadPuneGraph,
         setSource,
         setDestination,
         setAlgorithm,
         computeRoute,
         applyRoadCongestion,
         applyRoadBlock,
+        applyTrafficPreset,
+        syncPuneLiveTraffic,
         resetAllTraffic,
         runComparison,
         runBenchmark,

@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException
 
 from app.schemas.models import CityGraph, GraphGenerateRequest
 from app.services.graph_service import InvalidGridConfigurationError, generate_city_graph
+from app.services.pune_service import load_pune_graph
 from app.simulation.traffic_state import traffic_state
 
 router = APIRouter(prefix="/api/graph", tags=["graph"])
@@ -27,6 +28,13 @@ def generate_graph(req: GraphGenerateRequest) -> CityGraph:
     except InvalidGridConfigurationError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
+    return traffic_state.set_graph(graph)
+
+
+@router.post("/pune", response_model=CityGraph)
+def load_pune_city_graph() -> CityGraph:
+    """Load the OpenStreetMap/OSRM-derived Pune City road network into session state."""
+    graph = load_pune_graph()
     return traffic_state.set_graph(graph)
 
 

@@ -21,12 +21,41 @@ export interface Edge {
   blocked?: boolean; // default false
 }
 
+export interface PuneNodeCoordMeta {
+  lat: number;
+  lon: number;
+  role: 'hospital' | 'station' | 'chowk' | 'junction' | string;
+  kind?: string;
+  area?: string;
+  label: string;
+}
+
+export interface PuneEdgeGeoMeta {
+  road_name: string;
+  geom: [number, number][];
+}
+
 export interface GraphMeta {
   grid_rows?: number;
   grid_cols?: number;
   density?: number;
   world_size_km?: number;
   v_max_kmh?: number;
+  map_mode?: 'pune' | 'grid' | string;
+  city?: string;
+  traffic_source?: 'free_flow' | 'simulation_preset' | 'tomtom_live' | string;
+  preset_label?: string;
+  traffic_synced_at?: string;
+  live_tomtom_configured?: boolean;
+  bounds?: {
+    lat_min: number;
+    lat_max: number;
+    lon_min: number;
+    lon_max: number;
+    center: [number, number];
+  };
+  node_coords?: Record<string, PuneNodeCoordMeta>;
+  edge_meta?: Record<string, PuneEdgeGeoMeta>;
   [key: string]: unknown;
 }
 
@@ -195,13 +224,32 @@ export interface DispatchAssignResponse {
   error: string | null;
 }
 
+export type PunePreset = 'free_flow' | 'morning_rush' | 'evening_gridlock' | 'monsoon_closure';
+
+export interface PuneTrafficStatusResponse {
+  success: boolean;
+  source: string;
+  label: string;
+  updated_edges: number;
+  corridors_queried: number;
+  avg_current_speed_kmh: number | null;
+  avg_free_flow_speed_kmh: number | null;
+  congested_edges: number;
+  blocked_edges: number;
+  synced_at: string | null;
+  graph: CityGraph | null;
+}
+
 export interface ResQRouteClient {
   health: () => Promise<HealthResponse>;
   generateGraph: (req: GraphGenerateRequest) => Promise<CityGraph>;
+  loadPuneGraph: () => Promise<CityGraph>;
   getCurrentGraph: () => Promise<CityGraph>;
   computeRoute: (req: RouteComputeRequest) => Promise<RouteComputeResponse>;
   updateTraffic: (req: TrafficUpdateRequest) => Promise<TrafficUpdateResponse>;
   blockRoad: (req: TrafficBlockRequest) => Promise<TrafficUpdateResponse>;
+  applyTrafficPreset: (preset: PunePreset) => Promise<PuneTrafficStatusResponse>;
+  syncPuneLiveTraffic: (apiKey?: string) => Promise<PuneTrafficStatusResponse>;
   runBenchmark: (req: BenchmarkRunRequest) => Promise<BenchmarkRunResponse>;
   assignDispatch: (req: DispatchAssignRequest) => Promise<DispatchAssignResponse>;
 }

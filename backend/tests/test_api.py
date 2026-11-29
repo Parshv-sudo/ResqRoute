@@ -564,3 +564,73 @@ def test_single_container_spa_serving(monkeypatch: pytest.MonkeyPatch, tmp_path:
     assert client.get("/api").status_code == 404
 
 
+def test_pune_graph_schema_and_cpp_algorithm_parity():
+    r = client.post("/api/graph/pune")
+    assert r.status_code == 200
+    g = r.json()
+    jsonschema.Draft7Validator(
+        {"$schema": API_SCHEMA["$schema"], "$ref": "graph.schema.json"},
+        registry=SCHEMA_REGISTRY,
+    ).validate(g)
+    assert g["meta"]["map_mode"] == "pune"
+    assert g["node_count"] == 42
+    assert g["edge_count"] > 120
+    assert "bounds" in g["meta"] and "node_coords" in g["meta"] and "edge_meta" in g["meta"]
+
+    sassoon = next(n["id"] for n in g["nodes"] if "Sassoon" in n["label"])
+    deenanath = next(n["id"] for n in g["nodes"] if "Deenanath" in n["label"])
+
+    costs = {}
+    for alg in ("dijkstra", "astar", "dstar_lite", "floyd_warshall"):
+        res = client.post(
+            "/api/route/compute",
+            json={"algorithm": alg, "source": sassoon, "destination": deenanath},
+        )
+        assert res.status_code == 200
+        d = res.json()
+        validate_contract("RouteComputeResponse", d)
+        assert d["success"] is True
+        costs[alg] = d["total_cost"]
+
+    assert costs["astar"] == pytest.approx(costs["dijkstra"], abs=1e-4)
+    assert costs["dstar_lite"] == pytest.approx(costs["dijkstra"], abs=1e-4)
+    assert costs["floyd_warshall"] == pytest.approx(costs["dijkstra"], abs=1e-4)
+
+
+def test_pune_traffic_presets_and_tomtom_missing_key(monkeypatch: pytest.MonkeyPatch):
+    g = client.post("/api/graph/pune").json()
+    sassoon = next(n["id"] for n in g["nodes"] if "Sassoon" in n["label"])
+    deenanath = next(n["id"] for n in g["nodes"] if "Deenanath" in n["label"])
+
+    base = client.post(
+        "/api/route/compute",
+        json={"algorithm": "dstar_lite", "source": sassoon, "destination": deenanath},
+    ).json()
+    assert base["success"] is True
+
+    rush = client.post("/api/traffic/preset", json={"preset": "morning_rush"})
+    assert rush.status_code == 200
+    assert rush.json()["congested_edges"] > 0
+
+    monsoon = client.post("/api/traffic/preset", json={"preset": "monsoon_closure"})
+    assert monsoon.status_code == 200
+    assert monsoon.json()["blocked_edges"] > 0
+
+    rerouted = client.post(
+        "/api/route/compute",
+        json={"algorithm": "dstar_lite", "source": sassoon, "destination": deenanath},
+    ).json()
+    assert rerouted["success"] is True
+    assert rerouted["total_cost"] >= base["total_cost"]
+
+    reset = client.post("/api/traffic/preset", json={"preset": "free_flow"})
+    assert reset.status_code == 200
+    assert reset.json()["congested_edges"] == 0 and reset.json()["blocked_edges"] == 0
+
+    monkeypatch.delenv("TOMTOM_API_KEY", raising=False)
+    missing_key = client.post("/api/traffic/pune-sync", json={})
+    assert missing_key.status_code == 400
+    assert "tomtom" in missing_key.json()["detail"].lower()
+
+
+

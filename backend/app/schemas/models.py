@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 AlgorithmType = Literal["dijkstra", "astar", "bfs", "floyd_warshall", "dstar_lite"]
 DispatchAlgorithmType = Literal["dijkstra", "astar", "dstar_lite"]
 DispatchStrategyType = Literal["optimal", "greedy"]
+PunePresetType = Literal["free_flow", "morning_rush", "evening_gridlock", "monsoon_closure"]
 
 
 # ─────────────────────── Graph models (graph.schema.json) ────────────────────
@@ -225,3 +226,31 @@ class DispatchAssignResponse(BaseModel):
     max_response_time_min: float | None = None
     execution_time_ms: float
     error: str | None = None
+
+
+class PunePresetRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    preset: PunePresetType
+
+
+class PuneSyncRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    api_key: str | None = None
+
+
+class PuneTrafficStatusResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    success: bool
+    source: str
+    label: str
+    updated_edges: int = 0
+    corridors_queried: int = 0
+    avg_current_speed_kmh: float | None = None
+    avg_free_flow_speed_kmh: float | None = None
+    congested_edges: int = 0
+    blocked_edges: int = 0
+    synced_at: str | None = None
+    graph: CityGraph | None = None

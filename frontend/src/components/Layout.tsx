@@ -101,7 +101,9 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             <div className="flex items-center gap-2 text-[11px] font-mono">
               {graph && (
                 <span className="hidden md:inline-flex items-center gap-1.5 rounded-md border border-[#3b494c]/45 bg-[#171b28] px-2.5 py-1.5 text-[#dfe1f4] tabular-nums">
-                  <span className="text-[#849396]">NET</span>
+                  <span className="text-[#849396]">
+                    {graph.meta?.map_mode === 'pune' ? 'PUNE' : 'NET'}
+                  </span>
                   <span>
                     {graph.node_count}V / {graph.edge_count}E
                   </span>
