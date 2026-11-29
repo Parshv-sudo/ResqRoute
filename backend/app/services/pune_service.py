@@ -20,6 +20,35 @@ from app.simulation.traffic_state import NoGraphLoadedError, TrafficState
 PunePresetType = Literal["free_flow", "morning_rush", "evening_gridlock", "monsoon_closure"]
 
 DATA_PATH = pathlib.Path(__file__).resolve().parent.parent / "data" / "pune_network.json"
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
+
+
+def _resolve_tomtom_api_key(explicit_api_key: str | None = None) -> str:
+    """Resolve TomTom API key from explicit override, env var, or untracked local api.txt."""
+    if explicit_api_key and explicit_api_key.strip():
+        return explicit_api_key.strip()
+    env_key = os.environ.get("TOMTOM_API_KEY", "").strip()
+    if env_key:
+        return env_key
+
+    # Keep pytest explicit missing-key tests isolated from developer's local api.txt
+    if os.environ.get("PYTEST_CURRENT_TEST"):
+        return ""
+
+    for candidate in (REPO_ROOT / "api.txt", REPO_ROOT.parent / "api.txt"):
+        if candidate.is_file():
+            raw = candidate.read_text(encoding="utf-8").strip()
+            for line in raw.splitlines():
+                line = line.strip()
+                if not line or line.startswith("#"):
+                    continue
+                if "=" in line:
+                    k, v = line.split("=", 1)
+                    if "tomtom" in k.lower() and v.strip():
+                        return v.strip()
+                elif len(line) >= 16:
+                    return line
+    return ""
 
 PRESET_LABELS: dict[PunePresetType, str] = {
     "free_flow": "Free-Flow Baseline (02:00 IST)",
@@ -59,7 +88,7 @@ def load_pune_graph() -> CityGraph:
         "edge_meta": raw["edge_meta"],
         "traffic_source": "free_flow",
         "preset_label": PRESET_LABELS["free_flow"],
-        "live_tomtom_configured": bool(os.environ.get("TOMTOM_API_KEY", "").strip()),
+        "live_tomtom_configured": bool(_resolve_tomtom_api_key()),
     }
     return CityGraph(
         node_count=len(nodes),
@@ -199,7 +228,7 @@ def sync_tomtom_pune_traffic(
     if snapshot is None:
         raise NoGraphLoadedError("No city graph loaded. Call POST /api/graph/pune first.")
 
-    api_key = (explicit_api_key or os.environ.get("TOMTOM_API_KEY") or "").strip()
+    api_key = _resolve_tomtom_api_key(explicit_api_key)
     if not api_key:
         raise TomTomConfigError(
             "No TomTom API key configured. Set TOMTOM_API_KEY on the backend or enter a free TomTom developer key in the UI."
@@ -302,3 +331,36 @@ def sync_tomtom_pune_traffic(
         "blocked_edges": blocked,
         "synced_at": synced_at,
     }
+
+
+def fetch_tomtom_tile(
+    tile_kind: Literal["flow", "night"],
+    z: int,
+    x: int,
+    y: int,
+    explicit_api_key: str | None = None,
+) -> bytes:
+    """Proxy a PNG map or live traffic flow tile from TomTom without exposing server keys to browsers."""
+    api_key = _resolve_tomtom_api_key(explicit_api_key)
+    if not api_key:
+        raise TomTomConfigError("No TomTom API key configured for tile proxy.")
+
+    if tile_kind == "night":
+        url = f"https://api.tomtom.com/map/1/tile/basic/night/{z}/{x}/{y}.png?key={api_key}"
+    else:
+        url = (
+            f"https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png"
+            f"?key={api_key}"
+        )
+
+    with httpx.Client(timeout=8.0) as client:
+        try:
+            resp = client.get(url)
+        except httpx.HTTPError as exc:
+            raise TomTomUpstreamError(f"TomTom tile fetch failed: {exc}") from exc
+
+    if resp.status_code in (401, 403):
+        raise TomTomConfigError("TomTom API rejected the key (HTTP 401/403).")
+    if resp.status_code != 200:
+        raise TomTomUpstreamError(f"TomTom tile endpoint returned HTTP {resp.status_code}.")
+    return resp.content

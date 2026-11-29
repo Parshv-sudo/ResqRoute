@@ -21,3 +21,7 @@ frontend/dist/
 # OS
 .DS_Store
 Thumbs.db
+
+# Secrets & local API keys
+api.txt
+.env

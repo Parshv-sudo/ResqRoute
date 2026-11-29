@@ -4,7 +4,8 @@ Dynamic traffic simulation endpoints (congestion multipliers and road closures).
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException
+from typing import Literal
+from fastapi import APIRouter, HTTPException, Response
 
 from app.schemas.models import (
     PunePresetRequest,
@@ -18,6 +19,7 @@ from app.services.pune_service import (
     TomTomConfigError,
     TomTomUpstreamError,
     apply_pune_preset,
+    fetch_tomtom_tile,
     sync_tomtom_pune_traffic,
 )
 from app.simulation.traffic_state import (
@@ -109,4 +111,29 @@ def sync_live_pune_traffic(req: PuneSyncRequest) -> PuneTrafficStatusResponse:
         blocked_edges=stats["blocked_edges"],
         synced_at=stats["synced_at"],
         graph=graph,
+    )
+
+
+@router.get("/tiles/{tile_kind}/{z}/{x}/{y}.png", include_in_schema=False)
+def proxy_tomtom_tile(
+    tile_kind: Literal["flow", "night"],
+    z: int,
+    x: int,
+    y: int,
+    api_key: str | None = None,
+) -> Response:
+    """Proxy TomTom night/traffic PNG tiles safely using server-side TOMTOM_API_KEY or api.txt."""
+    if not (0 <= z <= 22):
+        raise HTTPException(status_code=422, detail="Tile zoom level z must be between 0 and 22.")
+    try:
+        png_bytes = fetch_tomtom_tile(tile_kind, z, x, y, explicit_api_key=api_key)
+    except TomTomConfigError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except TomTomUpstreamError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    return Response(
+        content=png_bytes,
+        media_type="image/png",
+        headers={"Cache-Control": "public, max-age=120"},
     )

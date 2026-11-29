@@ -29,6 +29,14 @@ interface PuneMap3DProps {
 
 type LngLat = [number, number];
 
+const RAW_API_BASE = (import.meta.env.VITE_API_URL ?? 'http://localhost:8000').replace(/\/+$/, '');
+const API_BASE =
+  RAW_API_BASE.startsWith('http')
+    ? RAW_API_BASE
+    : typeof window !== 'undefined'
+      ? `${window.location.origin}${RAW_API_BASE}`
+      : RAW_API_BASE;
+
 function hasPuneGeography(graph: CityGraph): boolean {
   return Boolean(
     graph.meta?.map_mode === 'pune' &&
@@ -338,16 +346,6 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
           version: 8,
           glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
           sources: {
-            cartoDark: {
-              type: 'raster',
-              tiles: [
-                'https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
-                'https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
-                'https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
-              ],
-              tileSize: 256,
-              attribution: '© OpenStreetMap contributors © CARTO',
-            },
             openmaptiles: {
               type: 'vector',
               url: 'https://tiles.openfreemap.org/backup_planet',
@@ -355,14 +353,65 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
           },
           layers: [
             {
-              id: 'carto-dark-base',
-              type: 'raster',
-              source: 'cartoDark',
-              paint: {
-                'raster-brightness-max': 0.92,
-                'raster-contrast': 0.12,
-                'raster-saturation': -0.2,
-              },
+              id: 'obsidian-bg',
+              type: 'background',
+              paint: { 'background-color': '#050814' },
+            },
+            {
+              id: 'pune-landuse',
+              type: 'fill',
+              source: 'openmaptiles',
+              'source-layer': 'landuse',
+              paint: { 'fill-color': '#0b101d', 'fill-opacity': 0.85 },
+            },
+            {
+              id: 'pune-park',
+              type: 'fill',
+              source: 'openmaptiles',
+              'source-layer': 'park',
+              paint: { 'fill-color': '#0a1c17', 'fill-opacity': 0.85 },
+            },
+            {
+              id: 'pune-water',
+              type: 'fill',
+              source: 'openmaptiles',
+              'source-layer': 'water',
+              paint: { 'fill-color': '#091a33' },
+            },
+            {
+              id: 'pune-waterway',
+              type: 'line',
+              source: 'openmaptiles',
+              'source-layer': 'waterway',
+              paint: { 'line-color': '#0d2647', 'line-width': 2.0 },
+            },
+            {
+              id: 'pune-roads-minor',
+              type: 'line',
+              source: 'openmaptiles',
+              'source-layer': 'transportation',
+              filter: ['in', ['get', 'class'], ['literal', ['minor', 'service', 'track', 'path']]],
+              minzoom: 12,
+              layout: { 'line-cap': 'round', 'line-join': 'round' },
+              paint: { 'line-color': '#182235', 'line-width': 1.1 },
+            },
+            {
+              id: 'pune-roads-major',
+              type: 'line',
+              source: 'openmaptiles',
+              'source-layer': 'transportation',
+              filter: ['in', ['get', 'class'], ['literal', ['primary', 'secondary', 'tertiary', 'trunk']]],
+              layout: { 'line-cap': 'round', 'line-join': 'round' },
+              paint: { 'line-color': '#253852', 'line-width': 2.2 },
+            },
+            {
+              id: 'pune-roads-motorway',
+              type: 'line',
+              source: 'openmaptiles',
+              'source-layer': 'transportation',
+              filter: ['==', ['get', 'class'], 'motorway'],
+              layout: { 'line-cap': 'round', 'line-join': 'round' },
+              paint: { 'line-color': '#325175', 'line-width': 3.0 },
             },
             {
               id: 'pune-3d-buildings',
@@ -371,10 +420,46 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
               'source-layer': 'building',
               minzoom: 12.5,
               paint: {
-                'fill-extrusion-color': '#1b1f2c',
+                'fill-extrusion-color': '#171f31',
                 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 12],
                 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
-                'fill-extrusion-opacity': 0.72,
+                'fill-extrusion-opacity': 0.8,
+              },
+            },
+            {
+              id: 'pune-road-labels',
+              type: 'symbol',
+              source: 'openmaptiles',
+              'source-layer': 'transportation_name',
+              minzoom: 13,
+              filter: ['in', ['get', 'class'], ['literal', ['primary', 'secondary', 'trunk', 'motorway']]],
+              layout: {
+                'symbol-placement': 'line',
+                'text-field': ['get', 'name'],
+                'text-font': ['Noto Sans Regular'],
+                'text-size': 10,
+              },
+              paint: {
+                'text-color': '#6e879c',
+                'text-halo-color': '#050814',
+                'text-halo-width': 1.2,
+              },
+            },
+            {
+              id: 'pune-place-labels',
+              type: 'symbol',
+              source: 'openmaptiles',
+              'source-layer': 'place',
+              filter: ['in', ['get', 'class'], ['literal', ['city', 'town', 'suburb', 'neighbourhood']]],
+              layout: {
+                'text-field': ['get', 'name'],
+                'text-font': ['Noto Sans Regular'],
+                'text-size': 11.5,
+              },
+              paint: {
+                'text-color': '#9fb3c4',
+                'text-halo-color': '#050814',
+                'text-halo-width': 1.6,
               },
             },
           ],
@@ -650,22 +735,43 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
     }
   }, [edgesGeoJSON, extraRoutesGeoJSON, nodesGeoJSON, routeGeoJSON]);
 
-  // Toggle optional TomTom Live Traffic Flow raster tiles layer
+  // Toggle TomTom Night Basemap + Live Traffic Flow raster overlays via backend tile proxy
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
 
+    const serverHasKey = Boolean(graph.meta?.live_tomtom_configured);
+    const trimmed = tomtomApiKey.trim();
+    const hasAnyKey = serverHasKey || trimmed.length > 0;
+    const keySuffix = trimmed.length > 0 ? `?api_key=${encodeURIComponent(trimmed)}` : '';
+
     const syncTomTomTiles = () => {
       if (map.getLayer('tomtom-traffic-layer')) map.removeLayer('tomtom-traffic-layer');
       if (map.getSource('tomtom-traffic-source')) map.removeSource('tomtom-traffic-source');
+      if (map.getLayer('tomtom-night-layer')) map.removeLayer('tomtom-night-layer');
+      if (map.getSource('tomtom-night-source')) map.removeSource('tomtom-night-source');
 
-      const trimmed = tomtomApiKey.trim();
-      if (showTomTomLayer && trimmed.length > 0) {
+      if (hasAnyKey) {
+        map.addSource('tomtom-night-source', {
+          type: 'raster',
+          tiles: [`${API_BASE}/api/traffic/tiles/night/{z}/{x}/{y}.png${keySuffix}`],
+          tileSize: 256,
+        });
+        map.addLayer(
+          {
+            id: 'tomtom-night-layer',
+            type: 'raster',
+            source: 'tomtom-night-source',
+            paint: { 'raster-opacity': 0.72 },
+          },
+          'pune-3d-buildings'
+        );
+      }
+
+      if (showTomTomLayer && hasAnyKey) {
         map.addSource('tomtom-traffic-source', {
           type: 'raster',
-          tiles: [
-            `https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?key=${encodeURIComponent(trimmed)}`,
-          ],
+          tiles: [`${API_BASE}/api/traffic/tiles/flow/{z}/{x}/{y}.png${keySuffix}`],
           tileSize: 256,
         });
         map.addLayer(
@@ -673,7 +779,7 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
             id: 'tomtom-traffic-layer',
             type: 'raster',
             source: 'tomtom-traffic-source',
-            paint: { 'raster-opacity': 0.72 },
+            paint: { 'raster-opacity': 0.78 },
           },
           'pune-edges-line'
         );
@@ -682,7 +788,7 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
 
     if (mapReadyRef.current) syncTomTomTiles();
     else map.once('load', syncTomTomTiles);
-  }, [showTomTomLayer, tomtomApiKey]);
+  }, [graph.meta?.live_tomtom_configured, showTomTomLayer, tomtomApiKey]);
 
   // Manage pulsing HTML pin markers on Source, Destination, and Dispatch Badges
   useEffect(() => {

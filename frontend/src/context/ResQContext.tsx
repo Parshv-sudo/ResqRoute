@@ -80,8 +80,7 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setBusyGraph(true);
     setActionError(null);
     try {
-      const pune = await api.loadPuneGraph();
-      setGraph(pune);
+      let pune = await api.loadPuneGraph();
       const { src, dst } = pickDefaultPuneEndpoints(pune);
       setSourceState(src);
       setDestinationState(dst);
@@ -89,6 +88,18 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setDispatchResult(null);
       setLastTrafficSync(null);
 
+      if (pune.meta?.live_tomtom_configured) {
+        setShowTomTomLayer(true);
+        try {
+          const synced = await api.syncPuneLiveTraffic();
+          if (synced.graph) pune = synced.graph;
+          setLastTrafficSync(synced);
+        } catch {
+          // Graceful fallback to Free-Flow if TomTom rate-limit/network temporarily unavailable
+        }
+      }
+
+      setGraph(pune);
       const h = await api.health();
       setHealth(h);
       setHealthError(null);
@@ -109,6 +120,9 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (h.graph_loaded) {
         const current = await api.getCurrentGraph();
         setGraph(current);
+        if (current.meta?.live_tomtom_configured) {
+          setShowTomTomLayer(true);
+        }
         const isPune = current.meta?.map_mode === 'pune';
         const defaults = isPune
           ? pickDefaultPuneEndpoints(current)
