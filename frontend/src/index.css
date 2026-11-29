@@ -5,26 +5,69 @@
 @layer base {
   html,
   body {
-    background-color: #070b12;
-    color: #e2e8f0;
+    background-color: #050814;
+    color: #dfe1f4;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
   }
 }
 
-/* Custom restrained dark scrollbars */
+@layer utilities {
+  .bg-tactical-grid {
+    background-image:
+      radial-gradient(circle at 20% 0%, rgba(0, 229, 255, 0.08), transparent 42%),
+      radial-gradient(circle at 85% 15%, rgba(5, 231, 119, 0.06), transparent 36%),
+      linear-gradient(to right, rgba(59, 73, 76, 0.14) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(59, 73, 76, 0.14) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+  }
+
+  .tac-panel {
+    background: linear-gradient(180deg, rgba(27, 31, 44, 0.92) 0%, rgba(15, 19, 31, 0.96) 100%);
+    border: 1px solid rgba(59, 73, 76, 0.55);
+    box-shadow:
+      inset 0 1px 0 0 rgba(195, 245, 255, 0.07),
+      0 14px 34px -18px rgba(0, 0, 0, 0.85);
+  }
+
+  .tac-subpanel {
+    background-color: #0a0e1a;
+    border: 1px solid rgba(59, 73, 76, 0.48);
+  }
+
+  .perspective-900 {
+    perspective: 900px;
+  }
+
+  .perspective-1200 {
+    perspective: 1200px;
+  }
+
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+}
+
+/* Restrained tactical scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #070b12;
+  background: #050814;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: #262937;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #3b494c;
 }

@@ -15,11 +15,11 @@ import type { Algorithm } from '../types/contracts';
 const ALL_ALGORITHMS: Algorithm[] = ['dijkstra', 'astar', 'dstar_lite', 'bfs', 'floyd_warshall'];
 
 const ALGO_COLORS: Record<string, string> = {
-  dijkstra: '#22d3ee',
-  astar: '#10b981',
+  dijkstra: '#00e5ff',
+  astar: '#05e777',
   dstar_lite: '#a78bfa',
-  bfs: '#f59e0b',
-  floyd_warshall: '#f43f5e',
+  bfs: '#ffb300',
+  floyd_warshall: '#ff3d71',
 };
 
 const ALGO_NAMES: Record<string, string> = {
@@ -140,20 +140,22 @@ export const BenchmarkAnalyticsPage: React.FC = () => {
       {/* Configuration panel */}
       <form
         onSubmit={handleRun}
-        className="rounded-lg border border-slate-800/90 bg-[#0d1420] p-4 space-y-4"
+        className="rounded-xl tac-panel p-5 space-y-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h1 className="text-base font-semibold text-slate-100">Benchmark Analytics</h1>
-            <p className="text-xs text-slate-400">
+            <h1 className="font-display text-lg font-bold text-[#dfe1f4]">
+              Benchmark Analytics
+            </h1>
+            <p className="text-xs text-[#bac9cc]">
               Runs real C++17 benchmarks with a discarded warm-up trial and saves CSV + JSON to{' '}
-              <span className="font-mono text-slate-300">benchmarks/results/</span>.
+              <span className="font-mono text-[#00e5ff]">benchmarks/results/</span>.
             </p>
           </div>
           <button
             type="submit"
             disabled={busyBenchmark}
-            className="rounded-md bg-cyan-500 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-slate-950 hover:bg-cyan-400 disabled:opacity-50"
+            className="rounded-lg bg-[#00e5ff] px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-[#00363d] shadow-glow-cyan hover:bg-[#c3f5ff] disabled:opacity-50"
           >
             {busyBenchmark ? 'Benchmarking C++ Engine…' : 'Run Real Benchmark'}
           </button>
@@ -163,21 +165,21 @@ export const BenchmarkAnalyticsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setSizesInput('50, 100, 200, 300')}
-            className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1 font-mono text-[11px] text-slate-300 hover:bg-slate-800"
+            className="rounded-md border border-[#3b494c]/60 bg-[#0a0e1a] px-2.5 py-1 font-mono text-[11px] text-[#bac9cc] hover:bg-[#262937] hover:text-[#dfe1f4]"
           >
             Small (FW Focus): 50–300
           </button>
           <button
             type="button"
             onClick={() => setSizesInput('50, 100, 200, 300, 500, 1000')}
-            className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1 font-mono text-[11px] text-slate-300 hover:bg-slate-800"
+            className="rounded-md border border-[#3b494c]/60 bg-[#0a0e1a] px-2.5 py-1 font-mono text-[11px] text-[#bac9cc] hover:bg-[#262937] hover:text-[#dfe1f4]"
           >
             Standard: 50–1000
           </button>
           <button
             type="button"
             onClick={() => setSizesInput('50, 100, 200, 500, 1000, 5000, 10000')}
-            className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1 font-mono text-[11px] text-slate-300 hover:bg-slate-800"
+            className="rounded-md border border-[#3b494c]/60 bg-[#0a0e1a] px-2.5 py-1 font-mono text-[11px] text-[#bac9cc] hover:bg-[#262937] hover:text-[#dfe1f4]"
           >
             Full Scale: 50–10000
           </button>
@@ -185,19 +187,19 @@ export const BenchmarkAnalyticsPage: React.FC = () => {
 
         <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
           <label className="md:col-span-5 block">
-            <span className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+            <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#bac9cc]">
               Graph Sizes (comma-separated)
             </span>
             <input
               type="text"
               value={sizesInput}
               onChange={(e) => setSizesInput(e.target.value)}
-              className="mt-1 w-full rounded border border-slate-700 bg-[#070b12] px-2.5 py-1.5 font-mono text-xs text-slate-100"
+              className="mt-1 w-full rounded-md border border-[#3b494c]/70 bg-[#0a0e1a] px-2.5 py-1.5 font-mono text-xs text-[#dfe1f4] focus:border-[#00e5ff] focus:outline-none"
             />
           </label>
 
           <label className="md:col-span-2 block">
-            <span className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+            <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#bac9cc]">
               Trials (2–50)
             </span>
             <input
@@ -206,19 +208,19 @@ export const BenchmarkAnalyticsPage: React.FC = () => {
               max={50}
               value={trials}
               onChange={(e) => setTrials(Number(e.target.value))}
-              className="mt-1 w-full rounded border border-slate-700 bg-[#070b12] px-2.5 py-1.5 font-mono text-xs text-slate-100"
+              className="mt-1 w-full rounded-md border border-[#3b494c]/70 bg-[#0a0e1a] px-2.5 py-1.5 font-mono text-xs text-[#dfe1f4] focus:border-[#00e5ff] focus:outline-none"
             />
           </label>
 
           <label className="md:col-span-2 block">
-            <span className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+            <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#bac9cc]">
               Seed
             </span>
             <input
               type="number"
               value={seed}
               onChange={(e) => setSeed(Number(e.target.value))}
-              className="mt-1 w-full rounded border border-slate-700 bg-[#070b12] px-2.5 py-1.5 font-mono text-xs text-slate-100"
+              className="mt-1 w-full rounded-md border border-[#3b494c]/70 bg-[#0a0e1a] px-2.5 py-1.5 font-mono text-xs text-[#dfe1f4] focus:border-[#00e5ff] focus:outline-none"
             />
           </label>
 
@@ -226,17 +228,17 @@ export const BenchmarkAnalyticsPage: React.FC = () => {
             {ALL_ALGORITHMS.map((alg) => (
               <label
                 key={alg}
-                className={`inline-flex items-center gap-1.5 rounded border px-2 py-1.5 text-[11px] cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1.5 font-mono text-[11px] cursor-pointer transition ${
                   selectedAlgs.includes(alg)
-                    ? 'border-cyan-500/40 bg-cyan-500/10 text-slate-100'
-                    : 'border-slate-700 bg-slate-900 text-slate-400'
+                    ? 'border-[#00e5ff]/50 bg-[#00e5ff]/15 text-[#c3f5ff]'
+                    : 'border-[#3b494c]/60 bg-[#0a0e1a] text-[#849396] hover:text-[#dfe1f4]'
                 }`}
               >
                 <input
                   type="checkbox"
                   checked={selectedAlgs.includes(alg)}
                   onChange={() => toggleAlg(alg)}
-                  className="accent-cyan-400"
+                  className="accent-[#00e5ff]"
                 />
                 <span>{ALGO_NAMES[alg]}</span>
               </label>
@@ -244,13 +246,13 @@ export const BenchmarkAnalyticsPage: React.FC = () => {
           </div>
         </div>
 
-        <p className="text-[11px] text-slate-400">
+        <p className="text-[11px] text-[#849396]">
           Note: Floyd-Warshall is automatically skipped for graph sizes &gt; 300 nodes to keep O(V³)
           benchmark execution tractable.
         </p>
 
         {inputError && (
-          <div className="rounded border border-rose-500/40 bg-rose-950/20 px-3 py-2 text-xs text-rose-300">
+          <div className="rounded-lg border border-[#ff3d71]/45 bg-[#93000a]/20 px-3 py-2 text-xs text-[#ffb4ab]">
             {inputError}
           </div>
         )}
@@ -258,27 +260,29 @@ export const BenchmarkAnalyticsPage: React.FC = () => {
 
       {/* Empty state or real charts */}
       {!benchmarkResult ? (
-        <div className="rounded-lg border border-dashed border-slate-800 bg-[#0d1420]/50 p-10 text-center space-y-2">
-          <div className="text-sm font-medium text-slate-200">No Benchmark Measurements Yet</div>
-          <p className="text-xs text-slate-400">
+        <div className="rounded-xl border border-dashed border-[#3b494c] bg-[#0f131f]/60 p-10 text-center space-y-2">
+          <div className="font-display text-sm font-semibold text-[#dfe1f4]">
+            No Benchmark Measurements Yet
+          </div>
+          <p className="text-xs text-[#bac9cc]">
             All charts on this page strictly render live C++ engine outputs (zero fabricated numbers).
-            Click <span className="font-semibold text-cyan-300">Run Real Benchmark</span> above to
+            Click <span className="font-mono font-semibold text-[#00e5ff]">Run Real Benchmark</span> above to
             collect measurements.
           </p>
         </div>
       ) : (
         <>
           {/* Machine info & export bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 bg-[#0d1420] px-4 py-3 text-xs">
-            <div className="flex flex-wrap items-center gap-3 font-mono text-slate-300">
-              <span className="text-slate-500">ENV:</span>
-              <span>{String(benchmarkResult.machine_info?.os ?? 'unknown')}</span>
-              <span className="text-slate-600">|</span>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl tac-panel px-4 py-3 text-xs">
+            <div className="flex flex-wrap items-center gap-3 font-mono text-[#bac9cc]">
+              <span className="text-[#849396]">ENV:</span>
+              <span className="text-[#dfe1f4]">{String(benchmarkResult.machine_info?.os ?? 'unknown')}</span>
+              <span className="text-[#3b494c]">|</span>
               <span>{String(benchmarkResult.machine_info?.architecture ?? '')}</span>
-              <span className="text-slate-600">|</span>
+              <span className="text-[#3b494c]">|</span>
               <span>g++ {String(benchmarkResult.machine_info?.compiler ?? 'unknown')}</span>
-              <span className="text-slate-600">|</span>
-              <span className="text-emerald-300">
+              <span className="text-[#3b494c]">|</span>
+              <span className="text-[#62ff96] font-semibold">
                 {String(benchmarkResult.machine_info?.optimization ?? '-O2')}
               </span>
             </div>
@@ -286,10 +290,10 @@ export const BenchmarkAnalyticsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setLogScaleTime((v) => !v)}
-                className={`rounded border px-2.5 py-1 text-[11px] font-mono ${
+                className={`rounded-md border px-2.5 py-1 text-[11px] font-mono transition ${
                   logScaleTime
-                    ? 'border-cyan-500/40 bg-cyan-500/15 text-cyan-200'
-                    : 'border-slate-700 bg-slate-900 text-slate-300'
+                    ? 'border-[#00e5ff]/55 bg-[#00e5ff]/15 text-[#c3f5ff]'
+                    : 'border-[#3b494c] bg-[#0a0e1a] text-[#bac9cc]'
                 }`}
               >
                 Time Y-Axis: {logScaleTime ? 'Log10' : 'Linear'}
@@ -297,7 +301,7 @@ export const BenchmarkAnalyticsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={downloadCsv}
-                className="rounded border border-slate-700 bg-slate-900 px-3 py-1 text-[11px] text-slate-200 hover:bg-slate-800"
+                className="rounded-md border border-[#3b494c] bg-[#0a0e1a] px-3 py-1 font-mono text-[11px] text-[#dfe1f4] hover:bg-[#262937]"
               >
                 Export CSV
               </button>
@@ -307,25 +311,26 @@ export const BenchmarkAnalyticsPage: React.FC = () => {
           {/* 4 Charts */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {/* 1. Time vs Graph Size */}
-            <div className="rounded-lg border border-slate-800/90 bg-[#0d1420] p-4">
-              <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-300">
+            <div className="rounded-xl tac-panel p-4">
+              <h3 className="mb-3 font-display text-xs font-bold uppercase tracking-wider text-[#dfe1f4]">
                 Mean Execution Time (ms) vs Graph Size
               </h3>
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={pivotedData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                    <XAxis dataKey="node_count" stroke="#94a3b8" fontSize={11} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#262937" />
+                    <XAxis dataKey="node_count" stroke="#bac9cc" fontSize={11} />
                     <YAxis
-                      stroke="#94a3b8"
+                      stroke="#bac9cc"
                       fontSize={11}
                       scale={logScaleTime ? 'log' : 'auto'}
                       domain={logScaleTime ? ['auto', 'auto'] : [0, 'auto']}
                     />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#0b111c',
-                        borderColor: '#334155',
+                        backgroundColor: '#0a0e1a',
+                        borderColor: '#3b494c',
+                        color: '#dfe1f4',
                         fontSize: '12px',
                       }}
                     />
@@ -336,8 +341,8 @@ export const BenchmarkAnalyticsPage: React.FC = () => {
                         type="monotone"
                         dataKey={`${alg}_time`}
                         name={ALGO_NAMES[alg] ?? alg}
-                        stroke={ALGO_COLORS[alg] ?? '#cbd5e1'}
-                        strokeWidth={2}
+                        stroke={ALGO_COLORS[alg] ?? '#dfe1f4'}
+                        strokeWidth={2.2}
                         dot={{ r: 3 }}
                         connectNulls={false}
                       />
@@ -348,20 +353,21 @@ export const BenchmarkAnalyticsPage: React.FC = () => {
             </div>
 
             {/* 2. Nodes Explored vs Graph Size */}
-            <div className="rounded-lg border border-slate-800/90 bg-[#0d1420] p-4">
-              <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-300">
+            <div className="rounded-xl tac-panel p-4">
+              <h3 className="mb-3 font-display text-xs font-bold uppercase tracking-wider text-[#dfe1f4]">
                 Mean Visited Nodes vs Graph Size
               </h3>
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={pivotedData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                    <XAxis dataKey="node_count" stroke="#94a3b8" fontSize={11} />
-                    <YAxis stroke="#94a3b8" fontSize={11} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#262937" />
+                    <XAxis dataKey="node_count" stroke="#bac9cc" fontSize={11} />
+                    <YAxis stroke="#bac9cc" fontSize={11} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#0b111c',
-                        borderColor: '#334155',
+                        backgroundColor: '#0a0e1a',
+                        borderColor: '#3b494c',
+                        color: '#dfe1f4',
                         fontSize: '12px',
                       }}
                     />
@@ -372,8 +378,8 @@ export const BenchmarkAnalyticsPage: React.FC = () => {
                         type="monotone"
                         dataKey={`${alg}_visited`}
                         name={ALGO_NAMES[alg] ?? alg}
-                        stroke={ALGO_COLORS[alg] ?? '#cbd5e1'}
-                        strokeWidth={2}
+                        stroke={ALGO_COLORS[alg] ?? '#dfe1f4'}
+                        strokeWidth={2.2}
                         dot={{ r: 3 }}
                         connectNulls={false}
                       />
@@ -384,20 +390,21 @@ export const BenchmarkAnalyticsPage: React.FC = () => {
             </div>
 
             {/* 3. Peak Estimated Memory vs Graph Size */}
-            <div className="rounded-lg border border-slate-800/90 bg-[#0d1420] p-4">
-              <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-300">
+            <div className="rounded-xl tac-panel p-4">
+              <h3 className="mb-3 font-display text-xs font-bold uppercase tracking-wider text-[#dfe1f4]">
                 Estimated Peak Memory (KB) vs Graph Size
               </h3>
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={pivotedData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                    <XAxis dataKey="node_count" stroke="#94a3b8" fontSize={11} />
-                    <YAxis stroke="#94a3b8" fontSize={11} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#262937" />
+                    <XAxis dataKey="node_count" stroke="#bac9cc" fontSize={11} />
+                    <YAxis stroke="#bac9cc" fontSize={11} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#0b111c',
-                        borderColor: '#334155',
+                        backgroundColor: '#0a0e1a',
+                        borderColor: '#3b494c',
+                        color: '#dfe1f4',
                         fontSize: '12px',
                       }}
                     />
@@ -408,8 +415,8 @@ export const BenchmarkAnalyticsPage: React.FC = () => {
                         type="monotone"
                         dataKey={`${alg}_mem_kb`}
                         name={ALGO_NAMES[alg] ?? alg}
-                        stroke={ALGO_COLORS[alg] ?? '#cbd5e1'}
-                        strokeWidth={2}
+                        stroke={ALGO_COLORS[alg] ?? '#dfe1f4'}
+                        strokeWidth={2.2}
                         dot={{ r: 3 }}
                         connectNulls={false}
                       />
@@ -420,20 +427,21 @@ export const BenchmarkAnalyticsPage: React.FC = () => {
             </div>
 
             {/* 4. Operations Count vs Graph Size */}
-            <div className="rounded-lg border border-slate-800/90 bg-[#0d1420] p-4">
-              <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-300">
+            <div className="rounded-xl tac-panel p-4">
+              <h3 className="mb-3 font-display text-xs font-bold uppercase tracking-wider text-[#dfe1f4]">
                 Mean Algorithm Operations vs Graph Size
               </h3>
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={pivotedData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                    <XAxis dataKey="node_count" stroke="#94a3b8" fontSize={11} />
-                    <YAxis stroke="#94a3b8" fontSize={11} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#262937" />
+                    <XAxis dataKey="node_count" stroke="#bac9cc" fontSize={11} />
+                    <YAxis stroke="#bac9cc" fontSize={11} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#0b111c',
-                        borderColor: '#334155',
+                        backgroundColor: '#0a0e1a',
+                        borderColor: '#3b494c',
+                        color: '#dfe1f4',
                         fontSize: '12px',
                       }}
                     />
@@ -444,8 +452,8 @@ export const BenchmarkAnalyticsPage: React.FC = () => {
                         type="monotone"
                         dataKey={`${alg}_ops`}
                         name={ALGO_NAMES[alg] ?? alg}
-                        stroke={ALGO_COLORS[alg] ?? '#cbd5e1'}
-                        strokeWidth={2}
+                        stroke={ALGO_COLORS[alg] ?? '#dfe1f4'}
+                        strokeWidth={2.2}
                         dot={{ r: 3 }}
                         connectNulls={false}
                       />
@@ -457,9 +465,9 @@ export const BenchmarkAnalyticsPage: React.FC = () => {
           </div>
 
           {/* Summary Table */}
-          <div className="overflow-x-auto rounded-lg border border-slate-800/90 bg-[#0d1420]">
+          <div className="overflow-x-auto rounded-xl tac-panel">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-800 bg-[#090e17] text-[11px] uppercase tracking-wider text-slate-400">
+              <thead className="border-b border-[#3b494c]/55 bg-[#0a0e1a] font-mono text-[10px] uppercase tracking-wider text-[#bac9cc]">
                 <tr>
                   <th className="px-4 py-3">Algorithm</th>
                   <th className="px-4 py-3 text-right">Nodes</th>
@@ -471,31 +479,31 @@ export const BenchmarkAnalyticsPage: React.FC = () => {
                   <th className="px-4 py-3 text-right">Mean Memory (KB)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70 font-mono">
+              <tbody className="divide-y divide-[#3b494c]/35 font-mono">
                 {benchmarkResult.summary.map((row) => (
-                  <tr key={`${row.algorithm}-${row.node_count}`} className="hover:bg-slate-900/40">
-                    <td className="px-4 py-2.5 font-sans font-medium text-slate-200">
+                  <tr key={`${row.algorithm}-${row.node_count}`} className="hover:bg-[#262937]/40 transition-colors">
+                    <td className="px-4 py-2.5 font-sans font-semibold text-[#dfe1f4]">
                       {ALGO_NAMES[row.algorithm] ?? row.algorithm}
                     </td>
-                    <td className="px-4 py-2.5 text-right tabular-nums text-slate-300">
+                    <td className="px-4 py-2.5 text-right tabular-nums text-[#bac9cc]">
                       {row.node_count}
                     </td>
-                    <td className="px-4 py-2.5 text-right tabular-nums text-cyan-300">
+                    <td className="px-4 py-2.5 text-right tabular-nums text-[#00e5ff] font-semibold">
                       {row.mean_time_ms.toFixed(4)}
                     </td>
-                    <td className="px-4 py-2.5 text-right tabular-nums text-slate-400">
+                    <td className="px-4 py-2.5 text-right tabular-nums text-[#849396]">
                       {row.std_time_ms.toFixed(4)}
                     </td>
-                    <td className="px-4 py-2.5 text-right tabular-nums text-slate-300">
+                    <td className="px-4 py-2.5 text-right tabular-nums text-[#bac9cc]">
                       {row.median_time_ms.toFixed(4)}
                     </td>
-                    <td className="px-4 py-2.5 text-right tabular-nums text-slate-300">
+                    <td className="px-4 py-2.5 text-right tabular-nums text-[#bac9cc]">
                       {row.mean_visited.toFixed(1)}
                     </td>
-                    <td className="px-4 py-2.5 text-right tabular-nums text-slate-300">
+                    <td className="px-4 py-2.5 text-right tabular-nums text-[#bac9cc]">
                       {row.mean_ops.toFixed(0)}
                     </td>
-                    <td className="px-4 py-2.5 text-right tabular-nums text-slate-300">
+                    <td className="px-4 py-2.5 text-right tabular-nums text-[#bac9cc]">
                       {row.mean_memory_bytes !== null
                         ? (row.mean_memory_bytes / 1024).toFixed(2)
                         : '—'}

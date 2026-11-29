@@ -91,9 +91,9 @@ export const CityNetworkPage: React.FC = () => {
 
   if (!graph) {
     return (
-      <div className="rounded-lg border border-slate-800 bg-[#0d1420] p-8 text-center space-y-3">
-        <h1 className="text-base font-semibold text-slate-100">No City Network Loaded</h1>
-        <p className="text-xs text-slate-400">
+      <div className="rounded-xl tac-panel p-8 text-center space-y-3">
+        <h1 className="font-display text-lg font-bold text-[#dfe1f4]">No City Network Loaded</h1>
+        <p className="text-xs text-[#bac9cc]">
           Generate a 100-node network right here or configure custom dimensions on the Overview page.
         </p>
         <div className="flex items-center justify-center gap-3 pt-2">
@@ -101,13 +101,13 @@ export const CityNetworkPage: React.FC = () => {
             type="button"
             disabled={busyGraph}
             onClick={() => void generateGraph({ node_count: 100, seed: 42, density: 0.15 })}
-            className="rounded-md bg-cyan-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-cyan-400 disabled:opacity-50"
+            className="rounded-lg bg-[#00e5ff] px-4 py-2 font-mono text-xs font-bold text-[#00363d] shadow-glow-cyan hover:bg-[#c3f5ff] disabled:opacity-50"
           >
             {busyGraph ? 'Generating…' : 'Quick Generate (100 Nodes, Seed 42)'}
           </button>
           <Link
             to="/"
-            className="rounded-md border border-slate-700 px-4 py-2 text-xs text-slate-300 hover:bg-slate-800"
+            className="rounded-lg border border-[#3b494c] bg-[#171b28] px-4 py-2 text-xs text-[#dfe1f4] hover:bg-[#262937]"
           >
             Go to Overview
           </Link>
@@ -127,16 +127,16 @@ export const CityNetworkPage: React.FC = () => {
   return (
     <div className="space-y-4">
       {/* Control toolbar */}
-      <div className="flex flex-wrap items-end justify-between gap-3 rounded-lg border border-slate-800/90 bg-[#0d1420] p-3.5">
+      <div className="flex flex-wrap items-end justify-between gap-3 rounded-xl tac-panel p-4">
         <div className="flex flex-wrap items-end gap-3">
           <label className="block">
-            <span className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+            <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#bac9cc]">
               Algorithm
             </span>
             <select
               value={algorithm}
               onChange={(e) => setAlgorithm(e.target.value as Algorithm)}
-              className="mt-1 block rounded border border-slate-700 bg-[#070b12] px-2.5 py-1.5 text-xs text-slate-100 focus:border-cyan-500 focus:outline-none"
+              className="mt-1 block rounded-md border border-[#3b494c]/70 bg-[#0a0e1a] px-2.5 py-1.5 text-xs text-[#dfe1f4] focus:border-[#00e5ff] focus:outline-none"
             >
               {ALGORITHMS.map((alg) => (
                 <option key={alg} value={alg}>
@@ -147,7 +147,7 @@ export const CityNetworkPage: React.FC = () => {
           </label>
 
           <label className="block">
-            <span className="text-[10px] font-medium uppercase tracking-wider text-emerald-400">
+            <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#62ff96]">
               Source Node
             </span>
             <input
@@ -159,12 +159,12 @@ export const CityNetworkPage: React.FC = () => {
                 const v = Math.min(graph.node_count - 1, Math.max(0, Number(e.target.value) || 0));
                 setSource(v);
               }}
-              className="mt-1 block w-24 rounded border border-slate-700 bg-[#070b12] px-2.5 py-1.5 font-mono text-xs text-slate-100 focus:border-emerald-500 focus:outline-none"
+              className="mt-1 block w-24 rounded-md border border-[#3b494c]/70 bg-[#0a0e1a] px-2.5 py-1.5 font-mono text-xs text-[#dfe1f4] focus:border-[#05e777] focus:outline-none"
             />
           </label>
 
           <label className="block">
-            <span className="text-[10px] font-medium uppercase tracking-wider text-rose-400">
+            <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#ff3d71]">
               Destination Node
             </span>
             <input
@@ -176,7 +176,7 @@ export const CityNetworkPage: React.FC = () => {
                 const v = Math.min(graph.node_count - 1, Math.max(0, Number(e.target.value) || 0));
                 setDestination(v);
               }}
-              className="mt-1 block w-24 rounded border border-slate-700 bg-[#070b12] px-2.5 py-1.5 font-mono text-xs text-slate-100 focus:border-rose-500 focus:outline-none"
+              className="mt-1 block w-24 rounded-md border border-[#3b494c]/70 bg-[#0a0e1a] px-2.5 py-1.5 font-mono text-xs text-[#dfe1f4] focus:border-[#ff3d71] focus:outline-none"
             />
           </label>
 
@@ -184,26 +184,26 @@ export const CityNetworkPage: React.FC = () => {
             type="button"
             onClick={() => void computeRoute()}
             disabled={busyRoute}
-            className="rounded border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-medium text-cyan-300 hover:bg-cyan-500/25 disabled:opacity-50"
+            className="rounded-lg bg-[#00e5ff] px-3.5 py-1.5 font-mono text-xs font-bold text-[#00363d] shadow-glow-cyan hover:bg-[#c3f5ff] disabled:opacity-50"
           >
             {busyRoute ? 'Computing…' : 'Recompute'}
           </button>
         </div>
 
         {/* Map click mode */}
-        <div className="flex items-center gap-1.5">
-          <span className="mr-1 text-[11px] text-slate-400">Click Node Sets:</span>
+        <div className="flex items-center gap-1.5 font-mono">
+          <span className="mr-1 text-[11px] text-[#849396]">Click Node Sets:</span>
           {(['source', 'destination'] as const).map((m) => (
             <button
               key={m}
               type="button"
               onClick={() => setPickMode(m)}
-              className={`rounded border px-2.5 py-1 text-xs capitalize transition ${
+              className={`rounded-md border px-2.5 py-1 text-xs capitalize transition ${
                 pickMode === m
                   ? m === 'source'
-                    ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
-                    : 'border-rose-500/50 bg-rose-500/15 text-rose-300'
-                  : 'border-slate-700 bg-slate-900 text-slate-400 hover:text-slate-200'
+                    ? 'border-[#05e777]/60 bg-[#05e777]/15 text-[#62ff96]'
+                    : 'border-[#ff3d71]/60 bg-[#ff3d71]/15 text-[#ffb4ab]'
+                  : 'border-[#3b494c]/60 bg-[#0a0e1a] text-[#bac9cc] hover:bg-[#262937]'
               }`}
             >
               {m}
@@ -214,16 +214,18 @@ export const CityNetworkPage: React.FC = () => {
 
       {/* Algorithm disclaimers & route failure alerts */}
       {(algorithm === 'bfs' || latestRoute?.is_baseline) && (
-        <div className="rounded-md border border-amber-500/40 bg-amber-950/25 px-4 py-2.5 text-xs text-amber-200">
-          <span className="font-semibold text-amber-300 mr-1.5">Unweighted Baseline Notice:</span>
+        <div className="rounded-lg border border-[#ffb300]/45 bg-[#ffb300]/10 px-4 py-2.5 text-xs text-[#ffe082]">
+          <span className="font-mono font-bold text-[#ffb300] mr-1.5">
+            UNWEIGHTED BASELINE NOTICE:
+          </span>
           BFS minimizes edge hop count only and ignores road speeds and congestion. It is NOT a
           fastest-route algorithm on weighted networks.
         </div>
       )}
 
       {latestRoute && !latestRoute.success && (
-        <div className="rounded-md border border-rose-500/40 bg-rose-950/25 px-4 py-2.5 text-xs text-rose-200">
-          <span className="font-semibold text-rose-300 mr-1.5">Route Unavailable:</span>
+        <div className="rounded-lg border border-[#ff3d71]/45 bg-[#93000a]/25 px-4 py-2.5 text-xs text-[#ffb4ab]">
+          <span className="font-mono font-bold text-[#ff3d71] mr-1.5">ROUTE UNAVAILABLE:</span>
           {latestRoute.error ?? 'Destination unreachable.'}
         </div>
       )}
@@ -248,40 +250,42 @@ export const CityNetworkPage: React.FC = () => {
         {/* Right telemetry & traffic simulation panel */}
         <div className="xl:col-span-4 space-y-4">
           {/* Active route metrics */}
-          <div className="rounded-lg border border-slate-800/90 bg-[#0d1420] p-4 space-y-3">
+          <div className="rounded-xl tac-panel p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+              <h2 className="font-display text-xs font-bold uppercase tracking-wider text-[#dfe1f4]">
                 Active Route Telemetry
               </h2>
               {busyRoute && (
-                <span className="font-mono text-[10px] text-cyan-300">RECOMPUTING…</span>
+                <span className="font-mono text-[10px] text-[#00e5ff] animate-pulse">
+                  RECOMPUTING…
+                </span>
               )}
             </div>
 
             {latestRoute && latestRoute.success ? (
               <>
                 <div className="grid grid-cols-2 gap-2 font-mono text-xs">
-                  <div className="rounded bg-[#070b12] p-2.5 border border-slate-800">
-                    <div className="text-[10px] text-slate-400">Travel Time</div>
-                    <div className="text-base font-semibold text-cyan-300 tabular-nums">
+                  <div className="rounded-lg tac-subpanel p-2.5">
+                    <div className="text-[10px] text-[#849396] uppercase">Travel Time</div>
+                    <div className="font-display text-base font-bold text-[#00e5ff] tabular-nums">
                       {latestRoute.total_cost?.toFixed(2)} min
                     </div>
                   </div>
-                  <div className="rounded bg-[#070b12] p-2.5 border border-slate-800">
-                    <div className="text-[10px] text-slate-400">Distance</div>
-                    <div className="text-base font-semibold text-slate-100 tabular-nums">
+                  <div className="rounded-lg tac-subpanel p-2.5">
+                    <div className="text-[10px] text-[#849396] uppercase">Distance</div>
+                    <div className="font-display text-base font-bold text-[#dfe1f4] tabular-nums">
                       {latestRoute.path_distance_km?.toFixed(2)} km
                     </div>
                   </div>
-                  <div className="rounded bg-[#070b12] p-2.5 border border-slate-800">
-                    <div className="text-[10px] text-slate-400">C++ Engine Time</div>
-                    <div className="text-sm font-semibold text-slate-200 tabular-nums">
+                  <div className="rounded-lg tac-subpanel p-2.5">
+                    <div className="text-[10px] text-[#849396] uppercase">C++ Engine Time</div>
+                    <div className="text-sm font-semibold text-[#62ff96] tabular-nums">
                       {latestRoute.execution_time_ms.toFixed(3)} ms
                     </div>
                   </div>
-                  <div className="rounded bg-[#070b12] p-2.5 border border-slate-800">
-                    <div className="text-[10px] text-slate-400">Visited / Popped</div>
-                    <div className="text-sm font-semibold text-slate-200 tabular-nums">
+                  <div className="rounded-lg tac-subpanel p-2.5">
+                    <div className="text-[10px] text-[#849396] uppercase">Visited / Popped</div>
+                    <div className="text-sm font-semibold text-[#dfe1f4] tabular-nums">
                       {latestRoute.visited_nodes} / {latestRoute.expanded_nodes}
                     </div>
                   </div>
@@ -289,7 +293,7 @@ export const CityNetworkPage: React.FC = () => {
 
                 {routeEdges.length > 0 && (
                   <div>
-                    <div className="mb-1.5 text-[10px] font-medium uppercase tracking-wider text-slate-400">
+                    <div className="mb-1.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#849396]">
                       Segments Along Route (Click to Target)
                     </div>
                     <div className="flex max-h-24 flex-wrap gap-1 overflow-y-auto">
@@ -300,8 +304,8 @@ export const CityNetworkPage: React.FC = () => {
                           onClick={() => setSelectedEdgeId(re.id)}
                           className={`rounded border px-2 py-0.5 font-mono text-[10px] transition ${
                             selectedEdgeId === re.id
-                              ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
-                              : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500'
+                              ? 'border-[#00e5ff] bg-[#00e5ff]/20 text-[#c3f5ff]'
+                              : 'border-[#3b494c]/60 bg-[#0a0e1a] text-[#bac9cc] hover:border-[#00e5ff]/50'
                           }`}
                         >
                           #{re.id} ({re.source}→{re.target})
@@ -312,37 +316,39 @@ export const CityNetworkPage: React.FC = () => {
                 )}
               </>
             ) : (
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#bac9cc]">
                 {latestRoute?.error ?? 'Select source and destination to compute route.'}
               </p>
             )}
           </div>
 
           {/* Road Traffic & Closure Controls */}
-          <div className="rounded-lg border border-slate-800/90 bg-[#0d1420] p-4 space-y-3">
+          <div className="rounded-xl tac-panel p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+              <h2 className="font-display text-xs font-bold uppercase tracking-wider text-[#dfe1f4]">
                 Road Traffic Control
               </h2>
               {busyTraffic && (
-                <span className="font-mono text-[10px] text-amber-300">UPDATING…</span>
+                <span className="font-mono text-[10px] text-[#ffb300] animate-pulse">
+                  UPDATING…
+                </span>
               )}
             </div>
 
             {selectedEdge ? (
               <div className="space-y-3">
-                <div className="rounded border border-slate-800 bg-[#070b12] p-3 font-mono text-xs space-y-1">
+                <div className="rounded-lg tac-subpanel p-3 font-mono text-xs space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-100 font-semibold">
+                    <span className="text-[#dfe1f4] font-semibold">
                       Edge #{selectedEdge.id}: {selectedEdge.source} → {selectedEdge.target}
                     </span>
                     <span
-                      className={`rounded px-1.5 py-0.5 text-[10px] ${
+                      className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
                         selectedEdge.blocked
-                          ? 'bg-rose-500/20 text-rose-300'
+                          ? 'bg-[#ff3d71]/20 text-[#ffb4ab]'
                           : (selectedEdge.congestion_multiplier ?? 1) > 1
-                            ? 'bg-amber-500/20 text-amber-300'
-                            : 'bg-emerald-500/20 text-emerald-300'
+                            ? 'bg-[#ffb300]/20 text-[#ffb300]'
+                            : 'bg-[#05e777]/20 text-[#62ff96]'
                       }`}
                     >
                       {selectedEdge.blocked
@@ -350,7 +356,7 @@ export const CityNetworkPage: React.FC = () => {
                         : `${(selectedEdge.congestion_multiplier ?? 1).toFixed(1)}× FLOW`}
                     </span>
                   </div>
-                  <div className="text-[11px] text-slate-400">
+                  <div className="text-[11px] text-[#bac9cc]">
                     {selectedEdge.distance_km.toFixed(2)} km · {selectedEdge.speed_kmh.toFixed(0)} km/h · Base{' '}
                     {selectedEdge.travel_time_min.toFixed(2)} min → Effective{' '}
                     {(
@@ -361,12 +367,12 @@ export const CityNetworkPage: React.FC = () => {
                 </div>
 
                 {reverseEdge && (
-                  <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                  <label className="flex items-center gap-2 text-xs text-[#dfe1f4] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={applyBothDirections}
                       onChange={(e) => setApplyBothDirections(e.target.checked)}
-                      className="rounded border-slate-600 bg-slate-900 text-cyan-500"
+                      className="rounded border-[#3b494c] bg-[#0a0e1a] accent-[#00e5ff]"
                     />
                     <span>
                       Apply to both directions (#{selectedEdge.id} &amp; #{reverseEdge.id})
@@ -376,8 +382,10 @@ export const CityNetworkPage: React.FC = () => {
 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-slate-400">Congestion Multiplier</span>
-                    <span className="font-mono text-amber-300">{sliderMult.toFixed(1)}×</span>
+                    <span className="text-[#bac9cc]">Congestion Multiplier</span>
+                    <span className="font-mono text-[#ffb300] font-semibold">
+                      {sliderMult.toFixed(1)}×
+                    </span>
                   </div>
                   <input
                     type="range"
@@ -386,14 +394,14 @@ export const CityNetworkPage: React.FC = () => {
                     step={0.5}
                     value={sliderMult}
                     onChange={(e) => setSliderMult(Number(e.target.value))}
-                    className="w-full accent-amber-400"
+                    className="w-full accent-[#00e5ff]"
                   />
                   <div className="flex gap-2 pt-1">
                     <button
                       type="button"
                       disabled={busyTraffic}
                       onClick={() => void applyRoadCongestion(targetEdgeIds(), sliderMult)}
-                      className="flex-1 rounded border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-xs font-medium text-amber-200 hover:bg-amber-500/25 disabled:opacity-50"
+                      className="flex-1 rounded-md border border-[#ffb300]/50 bg-[#ffb300]/15 px-3 py-1.5 text-xs font-semibold text-[#ffe082] hover:bg-[#ffb300]/25 disabled:opacity-50"
                     >
                       Apply Congestion &amp; Recompute
                     </button>
@@ -403,10 +411,10 @@ export const CityNetworkPage: React.FC = () => {
                       onClick={() =>
                         void applyRoadBlock(targetEdgeIds(), !selectedEdge.blocked)
                       }
-                      className={`rounded border px-3 py-1.5 text-xs font-medium disabled:opacity-50 ${
+                      className={`rounded-md border px-3 py-1.5 text-xs font-semibold disabled:opacity-50 ${
                         selectedEdge.blocked
-                          ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25'
-                          : 'border-rose-500/40 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25'
+                          ? 'border-[#05e777]/50 bg-[#05e777]/15 text-[#62ff96] hover:bg-[#05e777]/25'
+                          : 'border-[#ff3d71]/50 bg-[#ff3d71]/15 text-[#ffb4ab] hover:bg-[#ff3d71]/25'
                       }`}
                     >
                       {selectedEdge.blocked ? 'Restore Road' : 'Block Road'}
@@ -415,13 +423,13 @@ export const CityNetworkPage: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-slate-400">Click any road segment on the SVG map.</p>
+              <p className="text-xs text-[#bac9cc]">Click any road segment on the SVG map.</p>
             )}
 
             {/* Active traffic incidents list */}
-            <div className="border-t border-slate-800 pt-3">
+            <div className="border-t border-[#3b494c]/40 pt-3">
               <div className="mb-2 flex items-center justify-between">
-                <span className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+                <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#bac9cc]">
                   Active Incidents ({modifiedEdges.length})
                 </span>
                 {modifiedEdges.length > 0 && (
@@ -429,7 +437,7 @@ export const CityNetworkPage: React.FC = () => {
                     type="button"
                     disabled={busyTraffic}
                     onClick={() => void resetAllTraffic()}
-                    className="text-[11px] text-cyan-300 hover:underline disabled:opacity-50"
+                    className="font-mono text-[11px] text-[#00e5ff] hover:underline disabled:opacity-50"
                   >
                     Reset All Traffic
                   </button>
@@ -437,21 +445,21 @@ export const CityNetworkPage: React.FC = () => {
               </div>
 
               {modifiedEdges.length === 0 ? (
-                <p className="text-[11px] text-slate-500">All roads are operating at free-flow.</p>
+                <p className="text-[11px] text-[#849396]">All roads are operating at free-flow.</p>
               ) : (
                 <div className="max-h-36 space-y-1.5 overflow-y-auto pr-1">
                   {modifiedEdges.map((edge) => (
                     <div
                       key={edge.id}
-                      className="flex items-center justify-between rounded border border-slate-800 bg-[#070b12] px-2.5 py-1.5 text-[11px] font-mono"
+                      className="flex items-center justify-between rounded-md tac-subpanel px-2.5 py-1.5 text-[11px] font-mono"
                     >
                       <button
                         type="button"
                         onClick={() => setSelectedEdgeId(edge.id)}
-                        className="text-left text-slate-300 hover:text-cyan-300"
+                        className="text-left text-[#dfe1f4] hover:text-[#00e5ff]"
                       >
                         #{edge.id} {edge.source}→{edge.target}{' '}
-                        <span className={edge.blocked ? 'text-rose-400' : 'text-amber-400'}>
+                        <span className={edge.blocked ? 'text-[#ff3d71]' : 'text-[#ffb300]'}>
                           {edge.blocked
                             ? '[BLOCKED]'
                             : `[${(edge.congestion_multiplier ?? 1).toFixed(1)}×]`}
@@ -465,7 +473,7 @@ export const CityNetworkPage: React.FC = () => {
                             ? void applyRoadBlock([edge.id], false)
                             : void applyRoadCongestion([edge.id], 1.0)
                         }
-                        className="text-emerald-300 hover:underline"
+                        className="text-[#62ff96] hover:underline"
                       >
                         Restore
                       </button>

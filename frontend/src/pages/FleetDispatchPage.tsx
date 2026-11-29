@@ -8,7 +8,7 @@ import {
 import { useResQ } from '../context/useResQ';
 import type { DispatchAlgorithm, DispatchStrategy } from '../types/contracts';
 
-const ROUTE_COLORS = ['#22d3ee', '#10b981', '#a78bfa', '#f59e0b', '#38bdf8', '#ec4899'];
+const ROUTE_COLORS = ['#00e5ff', '#05e777', '#a78bfa', '#ffb300', '#38bdf8', '#ff3d71'];
 
 function parseNodeList(raw: string, maxNode: number): number[] {
   const parts = raw
@@ -50,19 +50,19 @@ export const FleetDispatchPage: React.FC = () => {
   const badges: NodeBadgeMarker[] = useMemo(() => {
     const list: NodeBadgeMarker[] = [];
     for (const a of ambulanceNodes) {
-      list.push({ nodeId: a, label: 'AMB', color: '#10b981' });
+      list.push({ nodeId: a, label: 'AMB', color: '#05e777' });
     }
     for (const i of incidentNodes) {
-      list.push({ nodeId: i, label: 'INC', color: '#f43f5e' });
+      list.push({ nodeId: i, label: 'INC', color: '#ff3d71' });
     }
     return list;
   }, [ambulanceNodes, incidentNodes]);
 
   if (!graph) {
     return (
-      <div className="rounded-lg border border-slate-800 bg-[#0d1420] p-8 text-center space-y-3">
-        <h1 className="text-base font-semibold text-slate-100">No City Network Loaded</h1>
-        <p className="text-xs text-slate-400">
+      <div className="rounded-xl tac-panel p-8 text-center space-y-3">
+        <h1 className="font-display text-lg font-bold text-[#dfe1f4]">No City Network Loaded</h1>
+        <p className="text-xs text-[#bac9cc]">
           Generate a city graph first to run C++17 Multi-Ambulance Fleet Dispatch.
         </p>
         <div className="flex items-center justify-center gap-3 pt-2">
@@ -70,13 +70,13 @@ export const FleetDispatchPage: React.FC = () => {
             type="button"
             disabled={busyGraph}
             onClick={() => void generateGraph({ node_count: 100, seed: 42, density: 0.15 })}
-            className="rounded-md bg-cyan-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-cyan-400"
+            className="rounded-lg bg-[#00e5ff] px-4 py-2 font-mono text-xs font-bold text-[#00363d] shadow-glow-cyan hover:bg-[#c3f5ff]"
           >
             {busyGraph ? 'Generating…' : 'Quick Generate (100 Nodes)'}
           </button>
           <Link
             to="/"
-            className="rounded-md border border-slate-700 px-4 py-2 text-xs text-slate-300 hover:bg-slate-800"
+            className="rounded-lg border border-[#3b494c] bg-[#171b28] px-4 py-2 text-xs text-[#dfe1f4] hover:bg-[#262937]"
           >
             Go to Overview
           </Link>
@@ -102,24 +102,21 @@ export const FleetDispatchPage: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <form
-        onSubmit={handleAssign}
-        className="rounded-lg border border-slate-800/90 bg-[#0d1420] p-4 space-y-3"
-      >
+      <form onSubmit={handleAssign} className="rounded-xl tac-panel p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h1 className="text-base font-semibold text-slate-100">
+            <h1 className="font-display text-lg font-bold text-[#dfe1f4]">
               Multi-Ambulance Fleet Dispatch
             </h1>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#bac9cc]">
               Computes optimal routes in C++17 and matches ambulances to incidents via{' '}
-              <span className="font-mono text-cyan-300">Bitmask DP O(I·2^A)</span> or Greedy nearest.
+              <span className="font-mono text-[#00e5ff]">Bitmask DP O(I·2^A)</span> or Greedy nearest.
             </p>
           </div>
           <button
             type="submit"
             disabled={busyDispatch}
-            className="rounded-md bg-cyan-500 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-slate-950 hover:bg-cyan-400 disabled:opacity-50"
+            className="rounded-lg bg-[#00e5ff] px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-[#00363d] shadow-glow-cyan hover:bg-[#c3f5ff] disabled:opacity-50"
           >
             {busyDispatch ? 'Assigning Fleet…' : 'Assign Ambulances'}
           </button>
@@ -127,37 +124,37 @@ export const FleetDispatchPage: React.FC = () => {
 
         <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
           <label className="md:col-span-4 block">
-            <span className="text-[10px] font-medium uppercase tracking-wider text-emerald-400">
+            <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#62ff96]">
               Ambulance Station Nodes (max 10)
             </span>
             <input
               type="text"
               value={ambulancesInput}
               onChange={(e) => setAmbulancesInput(e.target.value)}
-              className="mt-1 w-full rounded border border-slate-700 bg-[#070b12] px-2.5 py-1.5 font-mono text-xs text-slate-100"
+              className="mt-1 w-full rounded-md border border-[#3b494c]/70 bg-[#0a0e1a] px-2.5 py-1.5 font-mono text-xs text-[#dfe1f4] focus:border-[#05e777] focus:outline-none"
             />
           </label>
 
           <label className="md:col-span-4 block">
-            <span className="text-[10px] font-medium uppercase tracking-wider text-rose-400">
+            <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#ff3d71]">
               Emergency Incident Nodes (max 10)
             </span>
             <input
               type="text"
               value={incidentsInput}
               onChange={(e) => setIncidentsInput(e.target.value)}
-              className="mt-1 w-full rounded border border-slate-700 bg-[#070b12] px-2.5 py-1.5 font-mono text-xs text-slate-100"
+              className="mt-1 w-full rounded-md border border-[#3b494c]/70 bg-[#0a0e1a] px-2.5 py-1.5 font-mono text-xs text-[#dfe1f4] focus:border-[#ff3d71] focus:outline-none"
             />
           </label>
 
           <label className="md:col-span-2 block">
-            <span className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+            <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#bac9cc]">
               Path Algorithm
             </span>
             <select
               value={alg}
               onChange={(e) => setAlg(e.target.value as DispatchAlgorithm)}
-              className="mt-1 block w-full rounded border border-slate-700 bg-[#070b12] px-2.5 py-1.5 text-xs text-slate-100"
+              className="mt-1 block w-full rounded-md border border-[#3b494c]/70 bg-[#0a0e1a] px-2.5 py-1.5 text-xs text-[#dfe1f4] focus:border-[#00e5ff] focus:outline-none"
             >
               <option value="astar">A* Search</option>
               <option value="dijkstra">Dijkstra</option>
@@ -166,13 +163,13 @@ export const FleetDispatchPage: React.FC = () => {
           </label>
 
           <label className="md:col-span-2 block">
-            <span className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+            <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#bac9cc]">
               Matching Strategy
             </span>
             <select
               value={strategy}
               onChange={(e) => setStrategy(e.target.value as DispatchStrategy)}
-              className="mt-1 block w-full rounded border border-slate-700 bg-[#070b12] px-2.5 py-1.5 text-xs text-slate-100"
+              className="mt-1 block w-full rounded-md border border-[#3b494c]/70 bg-[#0a0e1a] px-2.5 py-1.5 text-xs text-[#dfe1f4] focus:border-[#00e5ff] focus:outline-none"
             >
               <option value="optimal">Optimal (Bitmask DP)</option>
               <option value="greedy">Greedy Nearest</option>
@@ -181,7 +178,7 @@ export const FleetDispatchPage: React.FC = () => {
         </div>
 
         {formError && (
-          <div className="rounded border border-rose-500/40 bg-rose-950/20 px-3 py-2 text-xs text-rose-300">
+          <div className="rounded-lg border border-[#ff3d71]/45 bg-[#93000a]/20 px-3 py-2 text-xs text-[#ffb4ab]">
             {formError}
           </div>
         )}
@@ -206,69 +203,71 @@ export const FleetDispatchPage: React.FC = () => {
         </div>
 
         <div className="xl:col-span-4 space-y-4">
-          <div className="rounded-lg border border-slate-800/90 bg-[#0d1420] p-4 space-y-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+          <div className="rounded-xl tac-panel p-4 space-y-3">
+            <h2 className="font-display text-xs font-bold uppercase tracking-wider text-[#dfe1f4]">
               Dispatch Summary
             </h2>
 
             {!dispatchResult ? (
-              <p className="text-xs text-slate-400">
-                Click <span className="font-semibold text-cyan-300">Assign Ambulances</span> to
+              <p className="text-xs text-[#bac9cc]">
+                Click <span className="font-mono font-semibold text-[#00e5ff]">Assign Ambulances</span> to
                 compute optimal fleet routes on the current live traffic network.
               </p>
             ) : !dispatchResult.success ? (
-              <div className="rounded border border-rose-500/40 bg-rose-950/25 p-3 text-xs text-rose-200">
+              <div className="rounded-lg border border-[#ff3d71]/45 bg-[#93000a]/25 p-3 text-xs text-[#ffb4ab]">
                 {dispatchResult.error ?? 'Dispatch failed.'}
               </div>
             ) : (
               <>
                 <div className="grid grid-cols-2 gap-2 font-mono text-xs">
-                  <div className="rounded border border-slate-800 bg-[#070b12] p-2.5">
-                    <div className="text-[10px] text-slate-400">Total Fleet Time</div>
-                    <div className="text-base font-semibold text-cyan-300 tabular-nums">
+                  <div className="rounded-lg tac-subpanel p-2.5">
+                    <div className="text-[10px] text-[#849396] uppercase">Total Fleet Time</div>
+                    <div className="font-display text-base font-bold text-[#00e5ff] tabular-nums">
                       {dispatchResult.total_response_time_min?.toFixed(2)} min
                     </div>
                   </div>
-                  <div className="rounded border border-slate-800 bg-[#070b12] p-2.5">
-                    <div className="text-[10px] text-slate-400">Max Response Time</div>
-                    <div className="text-base font-semibold text-slate-100 tabular-nums">
+                  <div className="rounded-lg tac-subpanel p-2.5">
+                    <div className="text-[10px] text-[#849396] uppercase">Max Response Time</div>
+                    <div className="font-display text-base font-bold text-[#dfe1f4] tabular-nums">
                       {dispatchResult.max_response_time_min?.toFixed(2)} min
                     </div>
                   </div>
-                  <div className="rounded border border-slate-800 bg-[#070b12] p-2.5">
-                    <div className="text-[10px] text-slate-400">Strategy</div>
-                    <div className="text-xs font-semibold uppercase text-emerald-300">
+                  <div className="rounded-lg tac-subpanel p-2.5">
+                    <div className="text-[10px] text-[#849396] uppercase">Strategy</div>
+                    <div className="text-xs font-bold uppercase text-[#62ff96]">
                       {dispatchResult.strategy}
                     </div>
                   </div>
-                  <div className="rounded border border-slate-800 bg-[#070b12] p-2.5">
-                    <div className="text-[10px] text-slate-400">C++ Solver Time</div>
-                    <div className="text-xs font-semibold text-slate-200 tabular-nums">
+                  <div className="rounded-lg tac-subpanel p-2.5">
+                    <div className="text-[10px] text-[#849396] uppercase">C++ Solver Time</div>
+                    <div className="text-xs font-semibold text-[#dfe1f4] tabular-nums">
                       {dispatchResult.execution_time_ms.toFixed(3)} ms
                     </div>
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <div className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+                  <div className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#849396]">
                     Assignments ({dispatchResult.assignments.length})
                   </div>
                   {dispatchResult.assignments.map((a, idx) => (
                     <div
                       key={`${a.ambulance_node}-${a.incident_node}-${idx}`}
-                      className="rounded border border-slate-800 bg-[#070b12] p-2.5 font-mono text-xs"
+                      className="rounded-lg tac-subpanel p-2.5 font-mono text-xs"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="flex items-center gap-2 font-semibold text-slate-100">
+                        <span className="flex items-center gap-2 font-semibold text-[#dfe1f4]">
                           <span
                             className="inline-block h-2.5 w-2.5 rounded-full"
                             style={{ backgroundColor: ROUTE_COLORS[idx % ROUTE_COLORS.length] }}
                           />
                           AMB {a.ambulance_node} → INC {a.incident_node}
                         </span>
-                        <span className="text-cyan-300">{a.total_cost?.toFixed(2)} min</span>
+                        <span className="text-[#00e5ff] font-semibold">
+                          {a.total_cost?.toFixed(2)} min
+                        </span>
                       </div>
-                      <div className="mt-1 text-[11px] text-slate-400">
+                      <div className="mt-1 text-[11px] text-[#849396]">
                         {a.path_distance_km?.toFixed(2)} km · {(a.path?.length ?? 1) - 1} hops
                       </div>
                     </div>
@@ -276,7 +275,7 @@ export const FleetDispatchPage: React.FC = () => {
                 </div>
 
                 {dispatchResult.unassigned_incidents.length > 0 && (
-                  <div className="rounded border border-amber-500/40 bg-amber-950/25 p-2.5 text-xs text-amber-200">
+                  <div className="rounded-lg border border-[#ffb300]/45 bg-[#ffb300]/10 p-2.5 text-xs text-[#ffe082]">
                     Unassigned Incidents:{' '}
                     <span className="font-mono">
                       {dispatchResult.unassigned_incidents.join(', ')}

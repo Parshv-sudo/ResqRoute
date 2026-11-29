@@ -1,5 +1,6 @@
-import React from 'react';
-import { NavLink } from 'react-router-dom';
+import React, { useEffect, useRef } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
+import gsap from 'gsap';
 import { useResQ } from '../context/useResQ';
 import { ALGORITHM_META } from '../types/contracts';
 
@@ -13,51 +14,81 @@ const NAV_ITEMS = [
 
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { health, healthError, graph, algorithm, actionError, clearError, refreshHealth } = useResQ();
+  const location = useLocation();
+  const mainRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!mainRef.current) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        mainRef.current,
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.42, ease: 'power3.out', clearProps: 'transform' }
+      );
+    }, mainRef);
+    return () => ctx.revert();
+  }, [location.pathname]);
 
   const statusBadge = healthError
-    ? { text: 'BACKEND OFFLINE', cls: 'border-rose-500/40 bg-rose-500/10 text-rose-300', dot: 'bg-rose-400' }
+    ? {
+        text: 'BACKEND OFFLINE',
+        cls: 'border-[#ff3d71]/45 bg-[#ff3d71]/10 text-[#ffb4ab]',
+        dot: 'bg-[#ff3d71]',
+      }
     : health?.engine_available
-      ? { text: 'ENGINE ONLINE', cls: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300', dot: 'bg-emerald-400' }
-      : { text: 'ENGINE DEGRADED', cls: 'border-amber-500/40 bg-amber-500/10 text-amber-300', dot: 'bg-amber-400' };
+      ? {
+          text: 'ENGINE ONLINE',
+          cls: 'border-[#05e777]/40 bg-[#05e777]/10 text-[#62ff96]',
+          dot: 'bg-[#05e777]',
+        }
+      : {
+          text: 'ENGINE DEGRADED',
+          cls: 'border-[#ffb300]/40 bg-[#ffb300]/10 text-[#ffb300]',
+          dot: 'bg-[#ffb300]',
+        };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#070b12] text-slate-100">
-      {/* Top command bar */}
-      <header className="sticky top-0 z-30 border-b border-slate-800/90 bg-[#0b111c]/95 backdrop-blur">
+    <div className="min-h-screen flex flex-col bg-[#050814] bg-tactical-grid text-[#dfe1f4]">
+      {/* Stitch Tactical Obsidian Command Header */}
+      <header className="sticky top-0 z-30 border-b border-[#3b494c]/45 bg-[#0a0e1a]/90 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.65)]">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-3 py-3">
-            {/* Brand */}
+            {/* Brand Mark */}
             <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-md border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 font-mono text-sm font-bold">
-                RQ
+              <div className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-[#00e5ff]/50 bg-[#00e5ff]/10 shadow-glow-cyan">
+                <svg viewBox="0 0 24 24" className="h-5 w-5 text-[#00e5ff]" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" />
+                  <polyline points="3,7 12,12 21,7" />
+                  <line x1="12" y1="12" x2="12" y2="22" />
+                </svg>
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold tracking-wide text-slate-100">
+                  <span className="font-display text-base font-bold tracking-wider uppercase text-[#c3f5ff]">
                     ResQRoute
                   </span>
-                  <span className="rounded border border-slate-700 bg-slate-800/70 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                    DAA Command
+                  <span className="rounded border border-[#3b494c]/70 bg-[#171b28] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-widest text-[#00e5ff]">
+                    DAA Core
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-400">
-                  Dynamic Emergency Vehicle Routing &amp; C++17 Benchmarking
+                <p className="font-mono text-[10px] tracking-wide text-[#849396] uppercase">
+                  Dynamic Emergency Routing &amp; C++17 Benchmarking
                 </p>
               </div>
             </div>
 
-            {/* Navigation links */}
-            <nav className="flex flex-wrap items-center gap-1">
+            {/* Stitch Navigation Pills */}
+            <nav className="flex flex-wrap items-center gap-1 rounded-lg border border-[#3b494c]/35 bg-[#171b28]/90 p-1">
               {NAV_ITEMS.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
                   end={item.to === '/'}
                   className={({ isActive }) =>
-                    `rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                    `rounded-md px-3 py-1.5 font-mono text-xs font-medium transition-all ${
                       isActive
-                        ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
-                        : 'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200 border border-transparent'
+                        ? 'bg-[#00e5ff] text-[#00363d] font-semibold shadow-glow-cyan'
+                        : 'text-[#bac9cc] hover:bg-[#262937] hover:text-[#dfe1f4]'
                     }`
                   }
                 >
@@ -66,23 +97,27 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               ))}
             </nav>
 
-            {/* Telemetry status strip */}
+            {/* Telemetry Status Strip */}
             <div className="flex items-center gap-2 text-[11px] font-mono">
               {graph && (
-                <span className="hidden md:inline-flex items-center gap-1.5 rounded border border-slate-800 bg-slate-900/80 px-2.5 py-1 text-slate-300 tabular-nums">
-                  <span className="text-slate-500">NET</span>
-                  <span>{graph.node_count}V / {graph.edge_count}E</span>
-                  <span className="text-slate-600">•</span>
-                  <span className="text-cyan-300">{ALGORITHM_META[algorithm].shortLabel}</span>
+                <span className="hidden md:inline-flex items-center gap-1.5 rounded-md border border-[#3b494c]/45 bg-[#171b28] px-2.5 py-1.5 text-[#dfe1f4] tabular-nums">
+                  <span className="text-[#849396]">NET</span>
+                  <span>
+                    {graph.node_count}V / {graph.edge_count}E
+                  </span>
+                  <span className="text-[#3b494c]">|</span>
+                  <span className="text-[#00e5ff] font-semibold">
+                    {ALGORITHM_META[algorithm].shortLabel}
+                  </span>
                 </span>
               )}
               <button
                 type="button"
                 onClick={() => void refreshHealth()}
                 title="Refresh backend health"
-                className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1 transition hover:brightness-110 ${statusBadge.cls}`}
+                className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 transition hover:brightness-110 ${statusBadge.cls}`}
               >
-                <span className={`h-1.5 w-1.5 rounded-full ${statusBadge.dot}`} />
+                <span className={`h-2 w-2 rounded-full animate-pulse ${statusBadge.dot}`} />
                 <span>{statusBadge.text}</span>
               </button>
             </div>
@@ -93,16 +128,16 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       {/* Global alerts */}
       {(healthError || actionError) && (
         <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 pt-3">
-          <div className="flex items-center justify-between gap-3 rounded-md border border-rose-500/40 bg-rose-950/30 px-4 py-2.5 text-xs text-rose-200">
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-[#ff3d71]/45 bg-[#93000a]/25 px-4 py-2.5 text-xs text-[#ffb4ab]">
             <div>
-              <span className="font-semibold text-rose-300 mr-2">System Alert:</span>
+              <span className="font-mono font-semibold text-[#ff3d71] mr-2">SYSTEM ALERT:</span>
               <span>{actionError ?? healthError}</span>
             </div>
             {actionError && (
               <button
                 type="button"
                 onClick={clearError}
-                className="rounded border border-rose-500/30 px-2 py-0.5 text-[11px] text-rose-200 hover:bg-rose-500/20"
+                className="rounded border border-[#ff3d71]/40 px-2 py-0.5 text-[11px] text-[#ffb4ab] hover:bg-[#ff3d71]/20"
               >
                 Dismiss
               </button>
@@ -111,8 +146,8 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         </div>
       )}
 
-      {/* Main content */}
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 sm:px-6 py-5">
+      {/* Main content with GSAP route entrance */}
+      <main ref={mainRef} className="mx-auto w-full max-w-[1440px] flex-1 px-4 sm:px-6 py-5">
         {children}
       </main>
     </div>
