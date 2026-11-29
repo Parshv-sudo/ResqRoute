@@ -4,12 +4,22 @@ Graph generation and retrieval endpoints.
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 
-from app.schemas.models import CityGraph, GraphGenerateRequest
+from app.schemas.models import (
+    CityGraph,
+    GraphGenerateRequest,
+    PuneSearchResponse,
+    PuneSnapRequest,
+    PuneSnapResponse,
+)
 from app.services.graph_service import InvalidGridConfigurationError, generate_city_graph
-from app.services.pune_service import load_pune_graph
-from app.simulation.traffic_state import traffic_state
+from app.services.pune_service import (
+    load_pune_graph,
+    search_pune_locations,
+    snap_pune_coordinate,
+)
+from app.simulation.traffic_state import NoGraphLoadedError, traffic_state
 
 router = APIRouter(prefix="/api/graph", tags=["graph"])
 
@@ -36,6 +46,32 @@ def load_pune_city_graph() -> CityGraph:
     """Load the OpenStreetMap/OSRM-derived Pune City road network into session state."""
     graph = load_pune_graph()
     return traffic_state.set_graph(graph)
+
+
+@router.get("/pune/search", response_model=PuneSearchResponse)
+def search_pune_places(q: str = Query(min_length=2, max_length=120)) -> PuneSearchResponse:
+    """Search any address, hospital, or landmark inside Pune and snap to nearest road node."""
+    try:
+        candidates = search_pune_locations(traffic_state, q)
+    except NoGraphLoadedError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return PuneSearchResponse(results=candidates)
+
+
+@router.post("/pune/snap", response_model=PuneSnapResponse)
+def snap_pune_point(req: PuneSnapRequest) -> PuneSnapResponse:
+    """Snap any clicked or geocoded Pune GPS coordinate onto the C++ routing graph."""
+    try:
+        result = snap_pune_coordinate(
+            traffic_state,
+            lat=req.lat,
+            lon=req.lon,
+            label=req.label,
+            role=req.role,
+        )
+    except NoGraphLoadedError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return PuneSnapResponse(**result)
 
 
 @router.get("/current", response_model=CityGraph)

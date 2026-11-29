@@ -8,7 +8,7 @@ import type {
   DispatchAssignResponse,
   GraphGenerateRequest,
   HealthResponse,
-  PunePreset,
+  PuneSnapResponse,
   PuneTrafficStatusResponse,
   RouteComputeResponse,
 } from '../types/contracts';
@@ -19,6 +19,8 @@ export interface ResQContextValue {
   graph: CityGraph | null;
   source: number;
   destination: number;
+  customSource: PuneSnapResponse | null;
+  customDestination: PuneSnapResponse | null;
   algorithm: Algorithm;
   latestRoute: RouteComputeResponse | null;
   comparisonResults: RouteComputeResponse[];
@@ -42,13 +44,16 @@ export interface ResQContextValue {
   loadPuneGraph: () => Promise<void>;
   setSource: (nodeId: number) => void;
   setDestination: (nodeId: number) => void;
+  selectCustomPuneLocation: (
+    lat: number,
+    lon: number,
+    role: 'source' | 'destination',
+    label?: string
+  ) => Promise<PuneSnapResponse | null>;
+  clearCustomLocation: (role: 'source' | 'destination') => void;
   setAlgorithm: (alg: Algorithm) => void;
   computeRoute: (alg?: Algorithm, src?: number, dst?: number) => Promise<RouteComputeResponse | null>;
-  applyRoadCongestion: (edgeIds: number[], multiplier: number) => Promise<void>;
-  applyRoadBlock: (edgeIds: number[], blocked: boolean) => Promise<void>;
-  applyTrafficPreset: (preset: PunePreset) => Promise<void>;
   syncPuneLiveTraffic: (apiKeyOverride?: string) => Promise<PuneTrafficStatusResponse | null>;
-  resetAllTraffic: () => Promise<void>;
   runComparison: (algorithms: Algorithm[], src?: number, dst?: number) => Promise<void>;
   runBenchmark: (req: BenchmarkRunRequest) => Promise<void>;
   runDispatch: (req: DispatchAssignRequest) => Promise<DispatchAssignResponse | null>;

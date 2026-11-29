@@ -225,7 +225,37 @@ export interface DispatchAssignResponse {
   error: string | null;
 }
 
-export type PunePreset = 'free_flow' | 'morning_rush' | 'evening_gridlock' | 'monsoon_closure';
+export interface PuneSearchCandidate {
+  label: string;
+  area: string;
+  lat: number;
+  lon: number;
+  snapped_node_id: number;
+  snapped_node_label: string;
+  snap_distance_km: number;
+}
+
+export interface PuneSearchResponse {
+  results: PuneSearchCandidate[];
+}
+
+export interface PuneSnapRequest {
+  lat: number;
+  lon: number;
+  label?: string;
+  role?: 'source' | 'destination';
+}
+
+export interface PuneSnapResponse {
+  lat: number;
+  lon: number;
+  label: string;
+  nearest_node_id: number;
+  nearest_node_label: string;
+  connector_geom: [number, number][];
+  connector_distance_km: number;
+  connector_duration_min: number;
+}
 
 export interface PuneTrafficStatusResponse {
   success: boolean;
@@ -246,10 +276,11 @@ export interface ResQRouteClient {
   generateGraph: (req: GraphGenerateRequest) => Promise<CityGraph>;
   loadPuneGraph: () => Promise<CityGraph>;
   getCurrentGraph: () => Promise<CityGraph>;
+  searchPuneLocations: (query: string) => Promise<PuneSearchResponse>;
+  snapPuneCoordinate: (req: PuneSnapRequest) => Promise<PuneSnapResponse>;
   computeRoute: (req: RouteComputeRequest) => Promise<RouteComputeResponse>;
   updateTraffic: (req: TrafficUpdateRequest) => Promise<TrafficUpdateResponse>;
   blockRoad: (req: TrafficBlockRequest) => Promise<TrafficUpdateResponse>;
-  applyTrafficPreset: (preset: PunePreset) => Promise<PuneTrafficStatusResponse>;
   syncPuneLiveTraffic: (apiKey?: string) => Promise<PuneTrafficStatusResponse>;
   runBenchmark: (req: BenchmarkRunRequest) => Promise<BenchmarkRunResponse>;
   assignDispatch: (req: DispatchAssignRequest) => Promise<DispatchAssignResponse>;

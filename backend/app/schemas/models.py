@@ -12,7 +12,6 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 AlgorithmType = Literal["dijkstra", "astar", "bfs", "floyd_warshall", "dstar_lite"]
 DispatchAlgorithmType = Literal["dijkstra", "astar", "dstar_lite"]
 DispatchStrategyType = Literal["optimal", "greedy"]
-PunePresetType = Literal["free_flow", "morning_rush", "evening_gridlock", "monsoon_closure"]
 
 
 # ─────────────────────── Graph models (graph.schema.json) ────────────────────
@@ -228,16 +227,50 @@ class DispatchAssignResponse(BaseModel):
     error: str | None = None
 
 
-class PunePresetRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    preset: PunePresetType
-
-
 class PuneSyncRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     api_key: str | None = None
+
+
+class PuneSearchCandidate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    label: str
+    area: str
+    lat: float
+    lon: float
+    snapped_node_id: int = Field(ge=0)
+    snapped_node_label: str
+    snap_distance_km: float = Field(ge=0.0)
+
+
+class PuneSearchResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    results: list[PuneSearchCandidate]
+
+
+class PuneSnapRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    lat: float = Field(ge=18.30, le=18.75, allow_inf_nan=False)
+    lon: float = Field(ge=73.65, le=74.10, allow_inf_nan=False)
+    label: str | None = None
+    role: Literal["source", "destination"] = "destination"
+
+
+class PuneSnapResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    lat: float
+    lon: float
+    label: str
+    nearest_node_id: int = Field(ge=0)
+    nearest_node_label: str
+    connector_geom: list[list[float]]
+    connector_distance_km: float = Field(ge=0.0)
+    connector_duration_min: float = Field(ge=0.0)
 
 
 class PuneTrafficStatusResponse(BaseModel):

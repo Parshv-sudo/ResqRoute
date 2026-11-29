@@ -14,7 +14,9 @@ import type {
   GraphGenerateRequest,
   HealthResponse,
   Node,
-  PunePreset,
+  PuneSearchResponse,
+  PuneSnapRequest,
+  PuneSnapResponse,
   PuneTrafficStatusResponse,
   ResQRouteClient,
   RouteComputeRequest,
@@ -112,6 +114,19 @@ export const mockApi: ResQRouteClient = {
     return structuredClone(mockGraph);
   },
 
+  searchPuneLocations: async (): Promise<PuneSearchResponse> => ({ results: [] }),
+
+  snapPuneCoordinate: async (req: PuneSnapRequest): Promise<PuneSnapResponse> => ({
+    lat: req.lat,
+    lon: req.lon,
+    label: req.label ?? 'Mock Point',
+    nearest_node_id: 0,
+    nearest_node_label: 'Mock Node',
+    connector_geom: [[req.lon, req.lat]],
+    connector_distance_km: 0,
+    connector_duration_min: 0,
+  }),
+
   computeRoute: async (req: RouteComputeRequest): Promise<RouteComputeResponse> => {
     if (!mockGraph) throw new Error('No mock graph loaded.');
     return {
@@ -157,20 +172,6 @@ export const mockApi: ResQRouteClient = {
       error: null,
     };
   },
-
-  applyTrafficPreset: async (preset: PunePreset): Promise<PuneTrafficStatusResponse> => ({
-    success: true,
-    source: 'simulation_preset',
-    label: `Mock preset (${preset})`,
-    updated_edges: 0,
-    corridors_queried: 0,
-    avg_current_speed_kmh: null,
-    avg_free_flow_speed_kmh: null,
-    congested_edges: 0,
-    blocked_edges: 0,
-    synced_at: null,
-    graph: mockGraph ? structuredClone(mockGraph) : null,
-  }),
 
   syncPuneLiveTraffic: async (): Promise<PuneTrafficStatusResponse> => ({
     success: false,

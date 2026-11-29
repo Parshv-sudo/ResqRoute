@@ -9,7 +9,7 @@ import type {
   DispatchAssignResponse,
   GraphGenerateRequest,
   HealthResponse,
-  PunePreset,
+  PuneSnapResponse,
   PuneTrafficStatusResponse,
   RouteComputeResponse,
 } from '../types/contracts';
@@ -39,6 +39,8 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [graph, setGraph] = useState<CityGraph | null>(null);
   const [source, setSourceState] = useState<number>(DEFAULT_PUNE_SRC);
   const [destination, setDestinationState] = useState<number>(DEFAULT_PUNE_DST);
+  const [customSource, setCustomSource] = useState<PuneSnapResponse | null>(null);
+  const [customDestination, setCustomDestination] = useState<PuneSnapResponse | null>(null);
   const [algorithm, setAlgorithmState] = useState<Algorithm>('astar');
   const [latestRoute, setLatestRoute] = useState<RouteComputeResponse | null>(null);
   const [comparisonResults, setComparisonResults] = useState<RouteComputeResponse[]>([]);
@@ -178,6 +180,7 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const setSource = useCallback(
     (nodeId: number) => {
+      setCustomSource(null);
       setSourceState(nodeId);
       if (graph) void computeRouteInternal(algorithm, nodeId, destination);
     },
@@ -186,11 +189,49 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const setDestination = useCallback(
     (nodeId: number) => {
+      setCustomDestination(null);
       setDestinationState(nodeId);
       if (graph) void computeRouteInternal(algorithm, source, nodeId);
     },
     [algorithm, computeRouteInternal, graph, source]
   );
+
+  const selectCustomPuneLocation = useCallback(
+    async (
+      lat: number,
+      lon: number,
+      role: 'source' | 'destination',
+      label?: string
+    ): Promise<PuneSnapResponse | null> => {
+      if (!graph) return null;
+      setBusyRoute(true);
+      setActionError(null);
+      try {
+        const snapped = await api.snapPuneCoordinate({ lat, lon, label, role });
+        if (role === 'source') {
+          setCustomSource(snapped);
+          setSourceState(snapped.nearest_node_id);
+          await computeRouteInternal(algorithm, snapped.nearest_node_id, destination);
+        } else {
+          setCustomDestination(snapped);
+          setDestinationState(snapped.nearest_node_id);
+          await computeRouteInternal(algorithm, source, snapped.nearest_node_id);
+        }
+        return snapped;
+      } catch (err) {
+        setActionError(formatError(err));
+        return null;
+      } finally {
+        setBusyRoute(false);
+      }
+    },
+    [algorithm, computeRouteInternal, destination, graph, source]
+  );
+
+  const clearCustomLocation = useCallback((role: 'source' | 'destination') => {
+    if (role === 'source') setCustomSource(null);
+    else setCustomDestination(null);
+  }, []);
 
   const setAlgorithm = useCallback(
     (alg: Algorithm) => {
@@ -207,68 +248,6 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
     [algorithm, computeRouteInternal, destination, source]
   );
 
-  const applyRoadCongestion = useCallback(
-    async (edgeIds: number[], multiplier: number) => {
-      if (!graph || edgeIds.length === 0) return;
-      setBusyTraffic(true);
-      setActionError(null);
-      try {
-        await Promise.all(
-          edgeIds.map((edge_id) =>
-            api.updateTraffic({ edge_id, congestion_multiplier: multiplier })
-          )
-        );
-        const updated = await api.getCurrentGraph();
-        setGraph(updated);
-        await computeRouteInternal(algorithm, source, destination);
-      } catch (err) {
-        setActionError(formatError(err));
-      } finally {
-        setBusyTraffic(false);
-      }
-    },
-    [algorithm, computeRouteInternal, destination, graph, source]
-  );
-
-  const applyRoadBlock = useCallback(
-    async (edgeIds: number[], blocked: boolean) => {
-      if (!graph || edgeIds.length === 0) return;
-      setBusyTraffic(true);
-      setActionError(null);
-      try {
-        await Promise.all(edgeIds.map((edge_id) => api.blockRoad({ edge_id, blocked })));
-        const updated = await api.getCurrentGraph();
-        setGraph(updated);
-        await computeRouteInternal(algorithm, source, destination);
-      } catch (err) {
-        setActionError(formatError(err));
-      } finally {
-        setBusyTraffic(false);
-      }
-    },
-    [algorithm, computeRouteInternal, destination, graph, source]
-  );
-
-  const applyTrafficPreset = useCallback(
-    async (preset: PunePreset) => {
-      if (!graph) return;
-      setBusyTraffic(true);
-      setActionError(null);
-      try {
-        const res = await api.applyTrafficPreset(preset);
-        if (res.graph) setGraph(res.graph);
-        else setGraph(await api.getCurrentGraph());
-        setLastTrafficSync(res);
-        await computeRouteInternal(algorithm, source, destination);
-      } catch (err) {
-        setActionError(formatError(err));
-      } finally {
-        setBusyTraffic(false);
-      }
-    },
-    [algorithm, computeRouteInternal, destination, graph, source]
-  );
-
   const syncPuneLiveTraffic = useCallback(
     async (apiKeyOverride?: string): Promise<PuneTrafficStatusResponse | null> => {
       if (!graph) return null;
@@ -280,7 +259,7 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (res.graph) setGraph(res.graph);
         else setGraph(await api.getCurrentGraph());
         setLastTrafficSync(res);
-        if (keyToSend.trim()) setShowTomTomLayer(true);
+        if (keyToSend.trim() || res.graph?.meta?.live_tomtom_configured) setShowTomTomLayer(true);
         await computeRouteInternal(algorithm, source, destination);
         return res;
       } catch (err) {
@@ -292,30 +271,6 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
     },
     [algorithm, computeRouteInternal, destination, graph, source, tomtomApiKey]
   );
-
-  const resetAllTraffic = useCallback(async () => {
-    if (!graph) return;
-    const congested = graph.edges.filter((e) => (e.congestion_multiplier ?? 1) > 1.0);
-    const blocked = graph.edges.filter((e) => Boolean(e.blocked));
-    if (congested.length === 0 && blocked.length === 0) return;
-
-    setBusyTraffic(true);
-    setActionError(null);
-    try {
-      await Promise.all([
-        ...congested.map((e) => api.updateTraffic({ edge_id: e.id, congestion_multiplier: 1.0 })),
-        ...blocked.map((e) => api.blockRoad({ edge_id: e.id, blocked: false })),
-      ]);
-      const updated = await api.getCurrentGraph();
-      setGraph(updated);
-      setLastTrafficSync(null);
-      await computeRouteInternal(algorithm, source, destination);
-    } catch (err) {
-      setActionError(formatError(err));
-    } finally {
-      setBusyTraffic(false);
-    }
-  }, [algorithm, computeRouteInternal, destination, graph, source]);
 
   const runComparison = useCallback(
     async (algorithms: Algorithm[], src?: number, dst?: number) => {
@@ -374,6 +329,8 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
         graph,
         source,
         destination,
+        customSource,
+        customDestination,
         algorithm,
         latestRoute,
         comparisonResults,
@@ -397,13 +354,11 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
         loadPuneGraph,
         setSource,
         setDestination,
+        selectCustomPuneLocation,
+        clearCustomLocation,
         setAlgorithm,
         computeRoute,
-        applyRoadCongestion,
-        applyRoadBlock,
-        applyTrafficPreset,
         syncPuneLiveTraffic,
-        resetAllTraffic,
         runComparison,
         runBenchmark,
         runDispatch,

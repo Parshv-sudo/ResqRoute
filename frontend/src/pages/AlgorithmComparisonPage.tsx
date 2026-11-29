@@ -20,6 +20,8 @@ export const AlgorithmComparisonPage: React.FC = () => {
     graph,
     source,
     destination,
+    customSource,
+    customDestination,
     setSource,
     setDestination,
     comparisonResults,
@@ -92,8 +94,10 @@ export const AlgorithmComparisonPage: React.FC = () => {
   }
 
   const isPune = graph.meta?.map_mode === 'pune';
-  const srcLabel = graph.nodes[source]?.label ?? `Node ${source}`;
-  const dstLabel = graph.nodes[destination]?.label ?? `Node ${destination}`;
+  const nodeSrcLabel = graph.nodes[source]?.label ?? `Node ${source}`;
+  const nodeDstLabel = graph.nodes[destination]?.label ?? `Node ${destination}`;
+  const srcLabel = customSource?.label ?? nodeSrcLabel;
+  const dstLabel = customDestination?.label ?? nodeDstLabel;
 
   return (
     <div className="space-y-5">
@@ -110,6 +114,11 @@ export const AlgorithmComparisonPage: React.FC = () => {
                 ({srcLabel} → {dstLabel})
               </span>{' '}
               query.
+              {(customSource || customDestination) && (
+                <span className="ml-1.5 text-[#849396]">
+                  [C++ snapped query: {nodeSrcLabel} → {nodeDstLabel}]
+                </span>
+              )}
             </p>
           </div>
 

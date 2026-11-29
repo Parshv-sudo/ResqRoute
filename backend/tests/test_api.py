@@ -597,35 +597,32 @@ def test_pune_graph_schema_and_cpp_algorithm_parity():
     assert costs["floyd_warshall"] == pytest.approx(costs["dijkstra"], abs=1e-4)
 
 
-def test_pune_traffic_presets_and_tomtom_missing_key(monkeypatch: pytest.MonkeyPatch):
+def test_pune_snap_search_and_tomtom_missing_key(monkeypatch: pytest.MonkeyPatch):
     g = client.post("/api/graph/pune").json()
     sassoon = next(n["id"] for n in g["nodes"] if "Sassoon" in n["label"])
-    deenanath = next(n["id"] for n in g["nodes"] if "Deenanath" in n["label"])
 
-    base = client.post(
+    # Local landmark search
+    search_resp = client.get("/api/graph/pune/search", params={"q": "Sassoon"})
+    assert search_resp.status_code == 200
+    hits = search_resp.json()["results"]
+    assert len(hits) >= 1 and any(h["snapped_node_id"] == sassoon for h in hits)
+
+    # Arbitrary coordinate snap anywhere in Pune (e.g. Shaniwar Wada)
+    snap_resp = client.post(
+        "/api/graph/pune/snap",
+        json={"lat": 18.5201, "lon": 73.8553, "label": "Shaniwar Wada", "role": "destination"},
+    )
+    assert snap_resp.status_code == 200
+    snap = snap_resp.json()
+    assert snap["label"] == "Shaniwar Wada"
+    assert 0 <= snap["nearest_node_id"] < g["node_count"]
+    assert len(snap["connector_geom"]) >= 2
+
+    route = client.post(
         "/api/route/compute",
-        json={"algorithm": "dstar_lite", "source": sassoon, "destination": deenanath},
-    ).json()
-    assert base["success"] is True
-
-    rush = client.post("/api/traffic/preset", json={"preset": "morning_rush"})
-    assert rush.status_code == 200
-    assert rush.json()["congested_edges"] > 0
-
-    monsoon = client.post("/api/traffic/preset", json={"preset": "monsoon_closure"})
-    assert monsoon.status_code == 200
-    assert monsoon.json()["blocked_edges"] > 0
-
-    rerouted = client.post(
-        "/api/route/compute",
-        json={"algorithm": "dstar_lite", "source": sassoon, "destination": deenanath},
-    ).json()
-    assert rerouted["success"] is True
-    assert rerouted["total_cost"] >= base["total_cost"]
-
-    reset = client.post("/api/traffic/preset", json={"preset": "free_flow"})
-    assert reset.status_code == 200
-    assert reset.json()["congested_edges"] == 0 and reset.json()["blocked_edges"] == 0
+        json={"algorithm": "astar", "source": sassoon, "destination": snap["nearest_node_id"]},
+    )
+    assert route.status_code == 200 and route.json()["success"] is True
 
     monkeypatch.delenv("TOMTOM_API_KEY", raising=False)
     missing_key = client.post("/api/traffic/pune-sync", json={})

@@ -4,14 +4,7 @@ import gsap from 'gsap';
 import { StatCard } from '../components/StatCard';
 import { Tactical3DBeacon } from '../components/Tactical3DBeacon';
 import { useResQ } from '../context/useResQ';
-import { ALGORITHM_META, type PunePreset } from '../types/contracts';
-
-const PRESETS: Array<{ id: PunePreset; label: string; desc: string }> = [
-  { id: 'free_flow', label: 'Free-Flow', desc: '02:00 IST baseline speeds' },
-  { id: 'morning_rush', label: 'Morning Rush', desc: 'IT corridor & Baner/SB Rd peak' },
-  { id: 'evening_gridlock', label: 'Evening Gridlock', desc: 'JM/FC/Tilak & Swargate slowdown' },
-  { id: 'monsoon_closure', label: 'Monsoon Closures', desc: 'River bridges & underpasses closed' },
-];
+import { ALGORITHM_META } from '../types/contracts';
 
 export const OverviewPage: React.FC = () => {
   const {
@@ -22,6 +15,8 @@ export const OverviewPage: React.FC = () => {
     latestRoute,
     source,
     destination,
+    customSource,
+    customDestination,
     lastTrafficSync,
     tomtomApiKey,
     showTomTomLayer,
@@ -30,7 +25,6 @@ export const OverviewPage: React.FC = () => {
     busyGraph,
     busyTraffic,
     loadPuneGraph,
-    applyTrafficPreset,
     syncPuneLiveTraffic,
   } = useResQ();
 
@@ -136,8 +130,8 @@ export const OverviewPage: React.FC = () => {
     ? '—'
     : `${latestRoute.visited_nodes} / ${latestRoute.expanded_nodes}`;
 
-  const srcName = graph?.nodes[source]?.label ?? `Node ${source}`;
-  const dstName = graph?.nodes[destination]?.label ?? `Node ${destination}`;
+  const srcName = customSource?.label ?? graph?.nodes[source]?.label ?? `Node ${source}`;
+  const dstName = customDestination?.label ?? graph?.nodes[destination]?.label ?? `Node ${destination}`;
 
   return (
     <div ref={pageRef} className="space-y-6">
@@ -247,11 +241,11 @@ export const OverviewPage: React.FC = () => {
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h2 className="font-display text-sm font-bold uppercase tracking-wider text-[#dfe1f4]">
-                  Pune Traffic &amp; Corridor Control
+                  Live Pune Traffic &amp; Custom Location Routing
                 </h2>
                 <p className="mt-0.5 text-xs text-[#bac9cc]">
-                  Apply Pune rush-hour simulation presets or sync real-time congestion speeds using
-                  a free TomTom Developer API key.
+                  Search or click any destination in Pune on the 3D map, and sync real-time corridor
+                  speeds via the TomTom Traffic Flow API.
                 </p>
               </div>
               <button
@@ -264,24 +258,28 @@ export const OverviewPage: React.FC = () => {
               </button>
             </div>
 
-            {/* Traffic Presets */}
-            <div className="space-y-2">
-              <div className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[#849396]">
-                Corridor Simulation Presets
+            {/* Any-Location Routing Summary */}
+            <div className="rounded-lg tac-subpanel px-3 py-2.5 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[#849396]">
+                  Active Pune Route Endpoints
+                </span>
+                <Link
+                  to="/network"
+                  className="font-mono text-[10px] font-semibold text-[#00e5ff] hover:underline"
+                >
+                  Search / Pick Any Place &rarr;
+                </Link>
               </div>
-              <div className="grid grid-cols-2 gap-2">
-                {PRESETS.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    disabled={busyTraffic || !graph}
-                    onClick={() => void applyTrafficPreset(p.id)}
-                    className="rounded-lg tac-subpanel px-3 py-2 text-left transition hover:border-[#00e5ff]/55 hover:bg-[#171b28] disabled:opacity-50"
-                  >
-                    <div className="font-mono text-xs font-semibold text-[#dfe1f4]">{p.label}</div>
-                    <div className="text-[10px] text-[#849396] truncate">{p.desc}</div>
-                  </button>
-                ))}
+              <div className="grid grid-cols-2 gap-2 text-xs font-mono">
+                <div className="truncate text-[#62ff96]">
+                  SRC: {srcName}
+                  {customSource ? ` (+${customSource.connector_distance_km.toFixed(2)} km)` : ''}
+                </div>
+                <div className="truncate text-[#ff8a95]">
+                  DST: {dstName}
+                  {customDestination ? ` (+${customDestination.connector_distance_km.toFixed(2)} km)` : ''}
+                </div>
               </div>
             </div>
 

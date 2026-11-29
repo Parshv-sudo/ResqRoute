@@ -180,7 +180,7 @@ export const CityGraphSVG: React.FC<CityGraphSVGProps> = ({
 
         if (pts.length >= 2) {
           gsap.set(vehicleRef.current, { x: pts[0].cx, y: pts[0].cy, opacity: 1 });
-          const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.45 });
+          const tl = gsap.timeline({ repeat: 0 });
           for (let i = 0; i + 1 < pts.length; i++) {
             const p1 = pts[i];
             const p2 = pts[i + 1];

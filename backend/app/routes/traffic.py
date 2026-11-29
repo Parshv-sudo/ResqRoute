@@ -8,7 +8,6 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException, Response
 
 from app.schemas.models import (
-    PunePresetRequest,
     PuneSyncRequest,
     PuneTrafficStatusResponse,
     TrafficBlockRequest,
@@ -18,7 +17,6 @@ from app.schemas.models import (
 from app.services.pune_service import (
     TomTomConfigError,
     TomTomUpstreamError,
-    apply_pune_preset,
     fetch_tomtom_tile,
     sync_tomtom_pune_traffic,
 )
@@ -66,25 +64,6 @@ def block_road(req: TrafficBlockRequest) -> TrafficUpdateResponse:
         congestion_multiplier=edge.congestion_multiplier,
         blocked=edge.blocked,
         error=None,
-    )
-
-
-@router.post("/preset", response_model=PuneTrafficStatusResponse)
-def apply_traffic_preset(req: PunePresetRequest) -> PuneTrafficStatusResponse:
-    """Apply a realistic Pune corridor traffic preset (clearly marked as simulation)."""
-    try:
-        graph, stats = apply_pune_preset(traffic_state, req.preset)
-    except NoGraphLoadedError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-    return PuneTrafficStatusResponse(
-        success=True,
-        source=stats["source"],
-        label=stats["label"],
-        updated_edges=stats["updated_edges"],
-        congested_edges=stats["congested_edges"],
-        blocked_edges=stats["blocked_edges"],
-        graph=graph,
     )
 
 

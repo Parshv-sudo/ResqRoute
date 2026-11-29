@@ -1,6 +1,6 @@
 """
-Real Pune OpenStreetMap/OSRM road-network loader, Pune corridor scenario presets,
-and optional real-time TomTom Traffic Flow API synchronization.
+Real Pune OpenStreetMap/OSRM road-network loader, location geocoding/snapping,
+and real-time TomTom Traffic Flow API synchronization.
 """
 
 from __future__ import annotations
@@ -8,16 +8,16 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from functools import lru_cache
 import json
+import math
 import os
 import pathlib
 from typing import Any, Literal
+import urllib.parse
 
 import httpx
 
 from app.schemas.models import CityGraph, Edge, Node
 from app.simulation.traffic_state import NoGraphLoadedError, TrafficState
-
-PunePresetType = Literal["free_flow", "morning_rush", "evening_gridlock", "monsoon_closure"]
 
 DATA_PATH = pathlib.Path(__file__).resolve().parent.parent / "data" / "pune_network.json"
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
@@ -92,14 +92,6 @@ def _resolve_carto_api_key(explicit_api_key: str | None = None) -> str:
     return ""
 
 
-PRESET_LABELS: dict[PunePresetType, str] = {
-    "free_flow": "Free-Flow Baseline (02:00 IST)",
-    "morning_rush": "Morning IT & Office Rush (Simulation Preset)",
-    "evening_gridlock": "Evening Peth & Swargate Gridlock (Simulation Preset)",
-    "monsoon_closure": "Monsoon Underpass Closures (Simulation Preset)",
-}
-
-
 class TomTomConfigError(ValueError):
     """Raised when live TomTom traffic sync is requested without an API key."""
 
@@ -129,7 +121,7 @@ def load_pune_graph() -> CityGraph:
         "node_coords": raw["node_coords"],
         "edge_meta": raw["edge_meta"],
         "traffic_source": "free_flow",
-        "preset_label": PRESET_LABELS["free_flow"],
+        "preset_label": "Pune OSM Road Network",
         "live_tomtom_configured": bool(_resolve_tomtom_api_key()),
         "live_carto_configured": bool(_resolve_carto_api_key()),
     }
@@ -144,118 +136,224 @@ def load_pune_graph() -> CityGraph:
     )
 
 
-def apply_pune_preset(state: TrafficState, preset: PunePresetType) -> tuple[CityGraph, dict[str, Any]]:
-    """Apply a realistic Pune traffic scenario cleanly via TrafficState edge mutations."""
+def _haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    radius_km = 6371.0
+    p1 = math.radians(lat1)
+    p2 = math.radians(lat2)
+    dp = math.radians(lat2 - lat1)
+    dl = math.radians(lon2 - lon1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2.0 * radius_km * math.asin(math.sqrt(a))
+
+
+def _nearest_pune_node(graph: CityGraph, lat: float, lon: float) -> tuple[int, str, float, float, float]:
+    node_coords = graph.meta.get("node_coords", {}) if isinstance(graph.meta, dict) else {}
+    best_id = 0
+    best_label = graph.nodes[0].label if graph.nodes else "0"
+    best_dist = float("inf")
+    best_lat = lat
+    best_lon = lon
+
+    for nid_str, info in node_coords.items():
+        if not isinstance(info, dict):
+            continue
+        nlat = float(info["lat"])
+        nlon = float(info["lon"])
+        dist = _haversine_km(lat, lon, nlat, nlon)
+        if dist < best_dist:
+            best_dist = dist
+            best_id = int(nid_str)
+            best_label = str(info.get("label") or graph.nodes[best_id].label)
+            best_lat = nlat
+            best_lon = nlon
+
+    return best_id, best_label, round(best_dist, 3), best_lat, best_lon
+
+
+def search_pune_locations(state: TrafficState, query: str) -> list[dict[str, Any]]:
+    """Search any address, POI, or area inside Pune and match it to the nearest graph node."""
     snapshot = state.get_graph()
     if snapshot is None:
         raise NoGraphLoadedError("No city graph loaded. Call POST /api/graph/pune first.")
 
-    edge_meta = snapshot.meta.get("edge_meta", {}) if isinstance(snapshot.meta, dict) else {}
+    q_clean = query.strip()
+    if len(q_clean) < 2:
+        return []
+
     node_coords = snapshot.meta.get("node_coords", {}) if isinstance(snapshot.meta, dict) else {}
+    hits: list[dict[str, Any]] = []
+    seen_coords: set[tuple[int, int]] = set()
 
-    def node_label(nid: int) -> str:
-        info = node_coords.get(str(nid))
-        if isinstance(info, dict) and info.get("label"):
-            return str(info["label"])
-        return snapshot.nodes[nid].label if nid < len(snapshot.nodes) else str(nid)
+    # 1. Include direct matches from loaded Pune intersections/hospitals immediately
+    q_low = q_clean.lower()
+    for node in snapshot.nodes:
+        info = node_coords.get(str(node.id), {})
+        area = str(info.get("area") or "Pune")
+        if q_low in node.label.lower() or q_low in area.lower():
+            lat = float(info.get("lat", 18.5204))
+            lon = float(info.get("lon", 73.8567))
+            seen_coords.add((round(lat * 1000), round(lon * 1000)))
+            hits.append(
+                {
+                    "label": node.label,
+                    "area": area,
+                    "lat": lat,
+                    "lon": lon,
+                    "snapped_node_id": node.id,
+                    "snapped_node_label": node.label,
+                    "snap_distance_km": 0.0,
+                }
+            )
+            if len(hits) >= 4:
+                break
 
-    def road_name(eid: int) -> str:
-        info = edge_meta.get(str(eid))
-        return str(info.get("road_name", "")) if isinstance(info, dict) else ""
+    # 2. Query TomTom Search (when key exists) or OpenStreetMap Nominatim for arbitrary Pune places
+    tt_key = _resolve_tomtom_api_key()
+    if tt_key:
+        url = (
+            f"https://api.tomtom.com/search/2/search/{urllib.parse.quote(q_clean)}.json"
+            f"?countrySet=IN&lat=18.5204&lon=73.8567&radius=28000&limit=6&key={tt_key}"
+        )
+        try:
+            with httpx.Client(timeout=6.0) as client:
+                resp = client.get(url)
+            if resp.status_code == 200:
+                for item in resp.json().get("results", []):
+                    pos = item.get("position", {})
+                    lat = float(pos.get("lat", 0))
+                    lon = float(pos.get("lon", 0))
+                    if not (18.35 <= lat <= 18.70 and 73.68 <= lon <= 74.05):
+                        continue
+                    bucket = (round(lat * 1000), round(lon * 1000))
+                    if bucket in seen_coords:
+                        continue
+                    seen_coords.add(bucket)
+                    poi_name = (item.get("poi") or {}).get("name")
+                    addr_obj = item.get("address") or {}
+                    free_addr = addr_obj.get("freeformAddress") or addr_obj.get("municipalitySubdivision") or "Pune"
+                    label = str(poi_name or addr_obj.get("streetName") or free_addr)
+                    nid, nlbl, ndist, _, _ = _nearest_pune_node(snapshot, lat, lon)
+                    hits.append(
+                        {
+                            "label": label,
+                            "area": str(free_addr),
+                            "lat": round(lat, 6),
+                            "lon": round(lon, 6),
+                            "snapped_node_id": nid,
+                            "snapped_node_label": nlbl,
+                            "snap_distance_km": ndist,
+                        }
+                    )
+        except httpx.HTTPError:
+            pass
+    elif not os.environ.get("PYTEST_CURRENT_TEST"):
+        nom_url = (
+            "https://nominatim.openstreetmap.org/search?format=json&limit=5"
+            "&bounded=1&viewbox=73.68,18.35,74.05,18.70&q="
+            + urllib.parse.quote(f"{q_clean}, Pune")
+        )
+        try:
+            with httpx.Client(timeout=6.0, headers={"User-Agent": "ResQRoute-DAA/1.0"}) as client:
+                resp = client.get(nom_url)
+            if resp.status_code == 200:
+                for item in resp.json():
+                    lat = float(item.get("lat", 0))
+                    lon = float(item.get("lon", 0))
+                    if not (18.35 <= lat <= 18.70 and 73.68 <= lon <= 74.05):
+                        continue
+                    disp = str(item.get("display_name", "Pune"))
+                    short_lbl = disp.split(",")[0].strip()
+                    nid, nlbl, ndist, _, _ = _nearest_pune_node(snapshot, lat, lon)
+                    hits.append(
+                        {
+                            "label": short_lbl,
+                            "area": disp,
+                            "lat": round(lat, 6),
+                            "lon": round(lon, 6),
+                            "snapped_node_id": nid,
+                            "snapped_node_label": nlbl,
+                            "snap_distance_km": ndist,
+                        }
+                    )
+        except httpx.HTTPError:
+            pass
 
-    congested = 0
-    blocked = 0
+    return hits[:8]
 
-    for edge in snapshot.edges:
-        rname = road_name(edge.id).lower()
-        u_lbl = node_label(edge.source).lower()
-        v_lbl = node_label(edge.target).lower()
-        mult = 1.0
-        is_blocked = False
 
-        if preset == "morning_rush":
-            if any(
-                k in rname
-                for k in (
-                    "ganeshkhind",
-                    "university",
-                    "nagar road",
-                    "ahmednagar",
-                    "baner",
-                    "hinjewadi",
-                    "mundhwa",
-                    "magarpatta",
-                )
-            ) or any(
-                k in u_lbl or k in v_lbl
-                for k in ("hinjewadi", "university", "baner", "viman", "kalyani")
-            ):
-                mult = 3.2
-            elif any(k in rname for k in ("paud", "karve", "bund garden", "bypass", "wakdewadi")):
-                mult = 2.4
-            elif any(k in u_lbl or k in v_lbl for k in ("shivajinagar", "hadapsar", "sangamwadi")):
-                mult = 1.9
-        elif preset == "evening_gridlock":
-            if any(
-                k in rname
-                for k in (
-                    "jangli",
-                    "jungli",
-                    "fergusson",
-                    "tilak",
-                    "shivaji",
-                    "bajirao",
-                    "satara",
-                    "solapur",
-                )
-            ):
-                mult = 3.6
-            elif any(
-                k in rname
-                for k in ("east street", "sassoon", "bund garden", "karve", "sinhagad", "lal bahadur")
-            ):
-                mult = 2.6
-            elif any(
-                k in u_lbl or k in v_lbl
-                for k in ("swargate", "balgandharva", "goodluck", "alka", "nal stop", "golibar")
-            ):
-                mult = 2.1
-        elif preset == "monsoon_closure":
-            # Low-lying river bridges & flood-prone crossings impassable; wet arterial slowdown elsewhere
-            pair_labels = f"{u_lbl} {v_lbl}"
-            if (
-                "underpass" in rname
-                or "sangamwadi" in pair_labels
-                and "shivajinagar" in pair_labels
-                or "dandekar bridge" in pair_labels
-                and ("mhatre" in pair_labels or "sarasbaug" in pair_labels)
-                or "rajaram bridge" in pair_labels
-                and "deenanath" in pair_labels
-            ):
-                is_blocked = True
-            elif any(k in rname for k in ("sinhagad", "karve", "bund garden", "nagar", "solapur")):
-                mult = 2.2
-            else:
-                mult = 1.4
+def snap_pune_coordinate(
+    state: TrafficState,
+    lat: float,
+    lon: float,
+    label: str | None = None,
+    role: Literal["source", "destination"] = "destination",
+) -> dict[str, Any]:
+    """Snap any clicked Pune coordinate to nearest network intersection & real street connector."""
+    snapshot = state.get_graph()
+    if snapshot is None:
+        raise NoGraphLoadedError("No city graph loaded. Call POST /api/graph/pune first.")
 
-        state.update_congestion(edge.id, mult)
-        state.set_blocked(edge.id, is_blocked)
-        if is_blocked:
-            blocked += 1
-        elif mult > 1.0:
-            congested += 1
+    nid, nlbl, euclid_km, nlat, nlon = _nearest_pune_node(snapshot, lat, lon)
+    resolved_label = label.strip() if label and label.strip() else ""
 
-    graph_live = state.get_graph()
-    assert graph_live is not None
-    graph_live.meta["traffic_source"] = "free_flow" if preset == "free_flow" else "simulation_preset"
-    graph_live.meta["preset_label"] = PRESET_LABELS[preset]
+    if not resolved_label:
+        tt_key = _resolve_tomtom_api_key()
+        if tt_key:
+            rev_url = f"https://api.tomtom.com/search/2/reverseGeocode/{lat:.6f},{lon:.6f}.json?key={tt_key}"
+            try:
+                with httpx.Client(timeout=4.0) as client:
+                    resp = client.get(rev_url)
+                if resp.status_code == 200:
+                    addrs = resp.json().get("addresses", [])
+                    if addrs:
+                        addr = addrs[0].get("address", {})
+                        parts = [
+                            p
+                            for p in (addr.get("streetName"), addr.get("municipalitySubdivision") or addr.get("localName"))
+                            if p
+                        ]
+                        resolved_label = ", ".join(parts) if parts else str(addr.get("freeformAddress", ""))
+            except httpx.HTTPError:
+                pass
+    if not resolved_label:
+        resolved_label = f"Pune Pin ({lat:.4f}, {lon:.4f})"
 
-    return state.get_graph_snapshot(), {
-        "source": graph_live.meta["traffic_source"],
-        "label": PRESET_LABELS[preset],
-        "updated_edges": len(snapshot.edges),
-        "congested_edges": congested,
-        "blocked_edges": blocked,
+    start_lon, start_lat = (lon, lat) if role == "source" else (nlon, nlat)
+    end_lon, end_lat = (nlon, nlat) if role == "source" else (lon, lat)
+    connector_geom: list[list[float]] = [[round(start_lon, 6), round(start_lat, 6)], [round(end_lon, 6), round(end_lat, 6)]]
+    dist_km = euclid_km
+    dur_min = round((euclid_km / 35.0) * 60.0, 2) if euclid_km > 0.02 else 0.0
+
+    if euclid_km > 0.03 and not os.environ.get("PYTEST_CURRENT_TEST"):
+        osrm_url = (
+            f"https://router.project-osrm.org/route/v1/driving/"
+            f"{start_lon:.6f},{start_lat:.6f};{end_lon:.6f},{end_lat:.6f}"
+            f"?overview=full&geometries=geojson"
+        )
+        try:
+            with httpx.Client(timeout=5.0, headers={"User-Agent": "ResQRoute-DAA/1.0"}) as client:
+                resp = client.get(osrm_url)
+            if resp.status_code == 200:
+                payload = resp.json()
+                if payload.get("code") == "Ok" and payload.get("routes"):
+                    rt = payload["routes"][0]
+                    raw_coords = rt["geometry"]["coordinates"]
+                    if len(raw_coords) >= 2:
+                        connector_geom = [[round(float(c[0]), 6), round(float(c[1]), 6)] for c in raw_coords]
+                    dist_km = round(float(rt.get("distance", euclid_km * 1000.0)) / 1000.0, 3)
+                    dur_min = round(float(rt.get("duration", 0.0)) / 60.0, 2)
+        except httpx.HTTPError:
+            pass
+
+    return {
+        "lat": round(lat, 6),
+        "lon": round(lon, 6),
+        "label": resolved_label,
+        "nearest_node_id": nid,
+        "nearest_node_label": nlbl,
+        "connector_geom": connector_geom,
+        "connector_distance_km": dist_km,
+        "connector_duration_min": dur_min,
     }
 
 
