@@ -4,11 +4,14 @@ FastAPI application entry point for ResQRoute.
 
 from __future__ import annotations
 
+import mimetypes
 import os
 import pathlib
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
+
+mimetypes.add_type("application/javascript", ".mjs")
 
 from app.routes import benchmark, dispatch, graph, route, traffic
 from app.schemas.models import HealthResponse
@@ -83,6 +86,12 @@ def serve_spa(full_path: str):
         candidate = (dist_dir / full_path).resolve()
         if candidate.is_file() and candidate.is_relative_to(dist_dir):
             return FileResponse(candidate)
+        if (
+            full_path.startswith("assets/")
+            or pathlib.Path(full_path).suffix.lower()
+            in {".js", ".mjs", ".css", ".map", ".png", ".jpg", ".svg", ".ico", ".woff2", ".json"}
+        ):
+            raise HTTPException(status_code=404, detail="Static asset not found.")
 
     index_file = dist_dir / "index.html"
     if index_file.is_file():

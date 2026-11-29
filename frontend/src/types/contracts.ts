@@ -47,6 +47,7 @@ export interface GraphMeta {
   preset_label?: string;
   traffic_synced_at?: string;
   live_tomtom_configured?: boolean;
+  live_carto_configured?: boolean;
   bounds?: {
     lat_min: number;
     lat_max: number;

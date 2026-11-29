@@ -116,13 +116,13 @@ def sync_live_pune_traffic(req: PuneSyncRequest) -> PuneTrafficStatusResponse:
 
 @router.get("/tiles/{tile_kind}/{z}/{x}/{y}.png", include_in_schema=False)
 def proxy_tomtom_tile(
-    tile_kind: Literal["flow", "night"],
+    tile_kind: Literal["flow", "night", "carto_dark"],
     z: int,
     x: int,
     y: int,
     api_key: str | None = None,
 ) -> Response:
-    """Proxy TomTom night/traffic PNG tiles safely using server-side TOMTOM_API_KEY or api.txt."""
+    """Proxy TomTom night/traffic or CARTO dark PNG tiles using server-side keys or api.txt."""
     if not (0 <= z <= 22):
         raise HTTPException(status_code=422, detail="Tile zoom level z must be between 0 and 22.")
     try:

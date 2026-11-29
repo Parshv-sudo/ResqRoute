@@ -1,6 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
+
+if (typeof window !== 'undefined') {
+  maplibregl.setWorkerUrl(new URL(maplibreWorkerUrl, window.location.origin).href);
+}
 import type { CityGraph, Edge } from '../types/contracts';
 import {
   CityGraphSVG,
@@ -735,23 +740,41 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
     }
   }, [edgesGeoJSON, extraRoutesGeoJSON, nodesGeoJSON, routeGeoJSON]);
 
-  // Toggle TomTom Night Basemap + Live Traffic Flow raster overlays via backend tile proxy
+  // Toggle CARTO Dark Matter / TomTom Night basemaps + Live Traffic Flow raster overlays via backend tile proxy
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
 
-    const serverHasKey = Boolean(graph.meta?.live_tomtom_configured);
+    const serverHasTomTom = Boolean(graph.meta?.live_tomtom_configured);
+    const serverHasCarto = Boolean(graph.meta?.live_carto_configured);
     const trimmed = tomtomApiKey.trim();
-    const hasAnyKey = serverHasKey || trimmed.length > 0;
+    const hasTomTomKey = serverHasTomTom || trimmed.length > 0;
     const keySuffix = trimmed.length > 0 ? `?api_key=${encodeURIComponent(trimmed)}` : '';
 
-    const syncTomTomTiles = () => {
+    const syncTiles = () => {
       if (map.getLayer('tomtom-traffic-layer')) map.removeLayer('tomtom-traffic-layer');
       if (map.getSource('tomtom-traffic-source')) map.removeSource('tomtom-traffic-source');
       if (map.getLayer('tomtom-night-layer')) map.removeLayer('tomtom-night-layer');
       if (map.getSource('tomtom-night-source')) map.removeSource('tomtom-night-source');
+      if (map.getLayer('carto-dark-layer')) map.removeLayer('carto-dark-layer');
+      if (map.getSource('carto-dark-source')) map.removeSource('carto-dark-source');
 
-      if (hasAnyKey) {
+      if (serverHasCarto) {
+        map.addSource('carto-dark-source', {
+          type: 'raster',
+          tiles: [`${API_BASE}/api/traffic/tiles/carto_dark/{z}/{x}/{y}.png`],
+          tileSize: 256,
+        });
+        map.addLayer(
+          {
+            id: 'carto-dark-layer',
+            type: 'raster',
+            source: 'carto-dark-source',
+            paint: { 'raster-opacity': 0.85 },
+          },
+          'pune-3d-buildings'
+        );
+      } else if (hasTomTomKey) {
         map.addSource('tomtom-night-source', {
           type: 'raster',
           tiles: [`${API_BASE}/api/traffic/tiles/night/{z}/{x}/{y}.png${keySuffix}`],
@@ -768,7 +791,7 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
         );
       }
 
-      if (showTomTomLayer && hasAnyKey) {
+      if (showTomTomLayer && hasTomTomKey) {
         map.addSource('tomtom-traffic-source', {
           type: 'raster',
           tiles: [`${API_BASE}/api/traffic/tiles/flow/{z}/{x}/{y}.png${keySuffix}`],
@@ -786,9 +809,14 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
       }
     };
 
-    if (mapReadyRef.current) syncTomTomTiles();
-    else map.once('load', syncTomTomTiles);
-  }, [graph.meta?.live_tomtom_configured, showTomTomLayer, tomtomApiKey]);
+    if (mapReadyRef.current) syncTiles();
+    else map.once('load', syncTiles);
+  }, [
+    graph.meta?.live_carto_configured,
+    graph.meta?.live_tomtom_configured,
+    showTomTomLayer,
+    tomtomApiKey,
+  ]);
 
   // Manage pulsing HTML pin markers on Source, Destination, and Dispatch Badges
   useEffect(() => {
