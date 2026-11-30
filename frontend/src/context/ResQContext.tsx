@@ -5,6 +5,7 @@ import type {
   BenchmarkRunRequest,
   BenchmarkRunResponse,
   CityGraph,
+  CountryCityInput,
   DispatchAssignRequest,
   DispatchAssignResponse,
   GraphGenerateRequest,
@@ -56,6 +57,8 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [customDestination, setCustomDestination] = useState<PuneSnapResponse | null>(null);
   const [nearestHospitals, setNearestHospitals] = useState<PuneHospitalEta[]>([]);
   const [quickestHospitalId, setQuickestHospitalId] = useState<number | null>(null);
+  const [countryCities, setCountryCities] = useState<CountryCityInput[]>([]);
+  const [countryHint, setCountryHint] = useState<string>('India');
   const [algorithm, setAlgorithmState] = useState<Algorithm>('astar');
   const [latestRoute, setLatestRoute] = useState<RouteComputeResponse | null>(null);
   const [comparisonResults, setComparisonResults] = useState<RouteComputeResponse[]>([]);
@@ -514,6 +517,57 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
+  const buildCountryNetwork = useCallback(
+    async (
+      cities: CountryCityInput[],
+      hint?: string,
+      srcIdx?: number,
+      dstIdx?: number
+    ): Promise<CityGraph | null> => {
+      setBusyGraph(true);
+      setActionError(null);
+      try {
+        const effHint = hint !== undefined ? hint : countryHint;
+        if (hint !== undefined) setCountryHint(hint);
+        setCountryCities(cities);
+        const built = await api.buildCountryGraph({
+          cities,
+          country_hint: effHint.trim() || undefined,
+        });
+        setGraph(built);
+        setCustomSource(null);
+        setCustomDestination(null);
+        setNearestHospitals([]);
+        setQuickestHospitalId(null);
+        setLastTrafficSync(null);
+        setComparisonResults([]);
+        setDispatchResult(null);
+
+        const defaultSrc =
+          srcIdx !== undefined && srcIdx >= 0 && srcIdx < built.node_count ? srcIdx : 0;
+        const defaultDst =
+          dstIdx !== undefined && dstIdx >= 0 && dstIdx < built.node_count
+            ? dstIdx
+            : Math.max(0, built.node_count - 1);
+        setSourceState(defaultSrc);
+        setDestinationState(defaultDst);
+
+        const h = await api.health();
+        setHealth(h);
+        setHealthError(null);
+
+        await computeRouteInternal(algorithm, defaultSrc, defaultDst);
+        return built;
+      } catch (err) {
+        setActionError(formatError(err));
+        return null;
+      } finally {
+        setBusyGraph(false);
+      }
+    },
+    [algorithm, computeRouteInternal, countryHint]
+  );
+
   return (
     <ResQContext.Provider
       value={{
@@ -548,6 +602,10 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
         refreshHealth,
         generateGraph,
         loadPuneGraph,
+        countryCities,
+        countryHint,
+        setCountryHint,
+        buildCountryNetwork,
         setSource,
         setDestination,
         selectHospitalDestination,

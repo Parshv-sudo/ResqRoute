@@ -149,13 +149,17 @@ export const CityNetworkPage: React.FC = () => {
     );
   };
 
-  if (!graph) {
+  if (!graph || graph.meta?.map_mode === 'country') {
     return (
       <div className="rounded-xl tac-panel p-8 text-center space-y-3">
-        <h1 className="font-display text-lg font-bold text-[#dfe1f4]">No Pune Road Network Loaded</h1>
+        <h1 className="font-display text-lg font-bold text-[#dfe1f4]">
+          {graph?.meta?.map_mode === 'country'
+            ? 'Country Highway (Car) Network Active'
+            : 'No Pune Road Network Loaded'}
+        </h1>
         <p className="text-xs text-[#bac9cc]">
-          Load the verified OpenStreetMap / OSRM Pune street network (42 hospitals &amp; chowks) to explore
-          real-time routing on the 3D Pune map.
+          Load the verified OpenStreetMap / OSRM Pune City Emergency network (hospitals, nearest ETA
+          lookup, and 3D/2D ambulance dispatch) or return to your Country Car route.
         </p>
         <div className="flex items-center justify-center gap-3 pt-2">
           <button
@@ -164,14 +168,23 @@ export const CityNetworkPage: React.FC = () => {
             onClick={() => void loadPuneGraph()}
             className="rounded-lg bg-[#00e5ff] px-4 py-2 font-mono text-xs font-bold text-[#00363d] shadow-glow-cyan hover:bg-[#c3f5ff] disabled:opacity-50"
           >
-            {busyGraph ? 'Loading Pune Map…' : 'Load Real Pune 3D Map'}
+            {busyGraph ? 'Loading Pune Map…' : 'Load Pune City Emergency (Ambulance)'}
           </button>
-          <Link
-            to="/"
-            className="rounded-lg border border-[#3b494c] bg-[#171b28] px-4 py-2 text-xs text-[#dfe1f4] hover:bg-[#262937]"
-          >
-            Go to Overview
-          </Link>
+          {graph?.meta?.map_mode === 'country' ? (
+            <Link
+              to="/country"
+              className="rounded-lg border border-[#38bdf8]/55 bg-[#38bdf8]/15 px-4 py-2 font-mono text-xs font-semibold text-[#7dd3fc] hover:bg-[#38bdf8]/25"
+            >
+              Back to Country (Car)
+            </Link>
+          ) : (
+            <Link
+              to="/"
+              className="rounded-lg border border-[#3b494c] bg-[#171b28] px-4 py-2 text-xs text-[#dfe1f4] hover:bg-[#262937]"
+            >
+              Go to Overview
+            </Link>
+          )}
         </div>
       </div>
     );
@@ -512,6 +525,7 @@ export const CityNetworkPage: React.FC = () => {
             graph={graph}
             source={source}
             destination={destination}
+            vehicleType="ambulance"
             customSource={customSource}
             customDestination={customDestination}
             activePath={latestRoute?.success ? latestRoute.path : null}

@@ -664,5 +664,59 @@ def test_pune_nearest_hospitals_ranking_and_emergency_quickest():
     assert "Bharati" in katraj_data["hospitals"][0]["label"]
 
 
+def test_country_car_graph_build_schema_and_cpp_parity(monkeypatch: pytest.MonkeyPatch):
+    cities = [
+        {"name": "Mumbai", "lat": 19.0760, "lon": 72.8777, "area": "Maharashtra"},
+        {"name": "Pune", "lat": 18.5204, "lon": 73.8567, "area": "Maharashtra"},
+        {"name": "Nashik", "lat": 19.9975, "lon": 73.7898, "area": "Maharashtra"},
+        {"name": "Aurangabad", "lat": 19.8762, "lon": 75.3433, "area": "Maharashtra"},
+        {"name": "Nagpur", "lat": 21.1458, "lon": 79.0882, "area": "Maharashtra"},
+    ]
+    r = client.post(
+        "/api/graph/country/build",
+        json={"cities": cities, "country_hint": "India"},
+    )
+    assert r.status_code == 200, r.text
+    g = r.json()
+    jsonschema.Draft7Validator(
+        {"$schema": API_SCHEMA["$schema"], "$ref": "graph.schema.json"},
+        registry=SCHEMA_REGISTRY,
+    ).validate(g)
+    assert g["meta"]["map_mode"] == "country"
+    assert g["meta"]["vehicle_type"] == "car"
+    assert g["node_count"] == 5
+
+    mumbai = 0
+    nagpur = 4
+    costs = {}
+    for alg in ("dijkstra", "astar", "dstar_lite", "floyd_warshall"):
+        res = client.post(
+            "/api/route/compute",
+            json={"algorithm": alg, "source": mumbai, "destination": nagpur},
+        )
+        assert res.status_code == 200
+        d = res.json()
+        validate_contract("RouteComputeResponse", d)
+        assert d["success"] is True
+        assert d["path_distance_km"] > 500.0
+        costs[alg] = d["total_cost"]
+
+    assert costs["astar"] == pytest.approx(costs["dijkstra"], abs=1e-3)
+    assert costs["dstar_lite"] == pytest.approx(costs["dijkstra"], abs=1e-3)
+    assert costs["floyd_warshall"] == pytest.approx(costs["dijkstra"], abs=1e-3)
+
+    # Unknown city fails cleanly with HTTP 400
+    monkeypatch.setattr(
+        "app.services.country_service.search_country_cities",
+        lambda q, country_hint=None: [],
+    )
+    bad = client.post(
+        "/api/graph/country/build",
+        json={"cities": [{"name": "NowherevilleXYZ"}, {"name": "Fakeopolis123"}]},
+    )
+    assert bad.status_code == 400
+
+
+
 
 

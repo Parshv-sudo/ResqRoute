@@ -84,12 +84,16 @@ export const FleetDispatchPage: React.FC = () => {
     return list;
   }, [ambulanceNodes, incidentNodes]);
 
-  if (!graph) {
+  if (!graph || graph.meta?.map_mode !== 'pune') {
     return (
       <div className="rounded-xl tac-panel p-8 text-center space-y-3">
-        <h1 className="font-display text-lg font-bold text-[#dfe1f4]">No Pune Road Network Loaded</h1>
+        <h1 className="font-display text-lg font-bold text-[#dfe1f4]">
+          {graph?.meta?.map_mode === 'country'
+            ? 'Country Car Graph Active'
+            : 'No Pune Road Network Loaded'}
+        </h1>
         <p className="text-xs text-[#bac9cc]">
-          Load the Pune city network first to run C++17 Multi-Ambulance Fleet Dispatch on real Pune streets.
+          Load the Pune city emergency network to run C++17 Multi-Ambulance Fleet Dispatch on real Pune streets.
         </p>
         <div className="flex items-center justify-center gap-3 pt-2">
           <button
@@ -211,11 +215,18 @@ export const FleetDispatchPage: React.FC = () => {
       </form>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-        <div className="xl:col-span-8">
+        <div
+          className={`xl:col-span-8 transition-shadow duration-500 ${
+            dispatchResult?.success && overlays.length > 0
+              ? 'rounded-xl ring-1 ring-[#00e5ff]/60 shadow-[0_0_30px_rgba(0,229,255,0.22)]'
+              : ''
+          }`}
+        >
           <PuneMap3D
             graph={graph}
             source={0}
             destination={0}
+            vehicleType="ambulance"
             activePath={null}
             extraRoutes={overlays}
             badgeMarkers={badges}
@@ -232,9 +243,16 @@ export const FleetDispatchPage: React.FC = () => {
 
         <div className="xl:col-span-4 space-y-4">
           <div className="rounded-xl tac-panel p-4 space-y-3">
-            <h2 className="font-display text-xs font-bold uppercase tracking-wider text-[#dfe1f4]">
-              Dispatch Summary
-            </h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-display text-xs font-bold uppercase tracking-wider text-[#dfe1f4]">
+                Dispatch Summary
+              </h2>
+              {dispatchResult?.success && overlays.length > 0 && (
+                <span className="rounded border border-[#00e5ff]/55 bg-[#00e5ff]/15 px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#c3f5ff] shadow-[0_0_12px_rgba(0,229,255,0.4)]">
+                  PATHS FINALIZED &amp; LIT
+                </span>
+              )}
+            </div>
 
             {!dispatchResult ? (
               <p className="text-xs text-[#bac9cc]">
@@ -278,16 +296,22 @@ export const FleetDispatchPage: React.FC = () => {
                   <div className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#849396]">
                     Assignments ({dispatchResult.assignments.length})
                   </div>
-                  {dispatchResult.assignments.map((a, idx) => (
+                  {dispatchResult.assignments.map((a, idx) => {
+                    const color = ROUTE_COLORS[idx % ROUTE_COLORS.length];
+                    return (
                     <div
                       key={`${a.ambulance_node}-${a.incident_node}-${idx}`}
-                      className="rounded-lg tac-subpanel p-2.5 font-mono text-xs"
+                      className="rounded-lg border tac-subpanel p-2.5 font-mono text-xs transition-all"
+                      style={{
+                        borderColor: a.reachable ? `${color}88` : undefined,
+                        boxShadow: a.reachable ? `0 0 16px ${color}2c` : undefined,
+                      }}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="flex items-center gap-2 font-semibold text-[#dfe1f4] truncate">
                           <span
                             className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
-                            style={{ backgroundColor: ROUTE_COLORS[idx % ROUTE_COLORS.length] }}
+                            style={{ backgroundColor: color, boxShadow: `0 0 8px ${color}` }}
                           />
                           <span className="truncate">
                             {graph.nodes[a.ambulance_node]?.label ?? `AMB ${a.ambulance_node}`} →{' '}
@@ -302,7 +326,8 @@ export const FleetDispatchPage: React.FC = () => {
                         {a.path_distance_km?.toFixed(2)} km · {(a.path?.length ?? 1) - 1} segments
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 {dispatchResult.unassigned_incidents.length > 0 && (

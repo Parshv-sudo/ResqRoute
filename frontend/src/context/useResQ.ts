@@ -4,6 +4,7 @@ import type {
   BenchmarkRunRequest,
   BenchmarkRunResponse,
   CityGraph,
+  CountryCityInput,
   DispatchAssignRequest,
   DispatchAssignResponse,
   GraphGenerateRequest,
@@ -47,6 +48,15 @@ export interface ResQContextValue {
   refreshHealth: () => Promise<void>;
   generateGraph: (req: GraphGenerateRequest) => Promise<void>;
   loadPuneGraph: () => Promise<void>;
+  countryCities: CountryCityInput[];
+  countryHint: string;
+  setCountryHint: (hint: string) => void;
+  buildCountryNetwork: (
+    cities: CountryCityInput[],
+    hint?: string,
+    srcIdx?: number,
+    dstIdx?: number
+  ) => Promise<CityGraph | null>;
   setSource: (nodeId: number) => void;
   setDestination: (nodeId: number) => void;
   selectHospitalDestination: (hospitalNodeId: number) => Promise<RouteComputeResponse | null>;

@@ -5,6 +5,7 @@ import { ResQProvider } from './context/ResQContext';
 import { AlgorithmComparisonPage } from './pages/AlgorithmComparisonPage';
 import { BenchmarkAnalyticsPage } from './pages/BenchmarkAnalyticsPage';
 import { CityNetworkPage } from './pages/CityNetworkPage';
+import { CountryRoutePage } from './pages/CountryRoutePage';
 import { FleetDispatchPage } from './pages/FleetDispatchPage';
 import { OverviewPage } from './pages/OverviewPage';
 
@@ -16,6 +17,7 @@ export const App: React.FC = () => {
           <Routes>
             <Route path="/" element={<OverviewPage />} />
             <Route path="/network" element={<CityNetworkPage />} />
+            <Route path="/country" element={<CountryRoutePage />} />
             <Route path="/compare" element={<AlgorithmComparisonPage />} />
             <Route path="/benchmarks" element={<BenchmarkAnalyticsPage />} />
             <Route path="/dispatch" element={<FleetDispatchPage />} />

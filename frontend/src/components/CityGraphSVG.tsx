@@ -22,6 +22,7 @@ interface CityGraphSVGProps {
   destination: number;
   activePath: number[] | null;
   isBaseline?: boolean;
+  vehicleType?: 'ambulance' | 'car';
   extraRoutes?: ExtraRouteOverlay[];
   badgeMarkers?: NodeBadgeMarker[];
   hideSingleEndpoints?: boolean;
@@ -49,6 +50,7 @@ export const CityGraphSVG: React.FC<CityGraphSVGProps> = ({
   destination,
   activePath,
   isBaseline = false,
+  vehicleType,
   extraRoutes = [],
   badgeMarkers = [],
   hideSingleEndpoints = false,
@@ -58,6 +60,8 @@ export const CityGraphSVG: React.FC<CityGraphSVGProps> = ({
   onSelectDestination,
   onSelectEdge,
 }) => {
+  const resolvedVehicleType =
+    vehicleType ?? (graph.meta?.vehicle_type === 'car' ? 'car' : 'ambulance');
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [isometric, setIsometric] = useState(true);
@@ -521,7 +525,7 @@ export const CityGraphSVG: React.FC<CityGraphSVGProps> = ({
                 </g>
               )}
 
-              {/* 2b. Multi-route overlays (Fleet Dispatch) */}
+              {/* 2b. Multi-route overlays (Fleet Dispatch — neon glow on finalized paths) */}
               {extraRoutes.map((route, rIdx) => {
                 if (route.path.length < 2) return null;
                 const pts = route.path
@@ -536,21 +540,39 @@ export const CityGraphSVG: React.FC<CityGraphSVGProps> = ({
                       points={pts}
                       fill="none"
                       stroke={route.color}
-                      strokeWidth={4.5}
+                      strokeWidth={16}
                       strokeLinecap="round"
                       strokeLinejoin="round"
-                      opacity={0.85}
+                      opacity={0.24}
+                    />
+                    <polyline
+                      points={pts}
+                      fill="none"
+                      stroke={route.color}
+                      strokeWidth={10}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      opacity={0.48}
+                    />
+                    <polyline
+                      points={pts}
+                      fill="none"
+                      stroke={route.color}
+                      strokeWidth={4.6}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      opacity={0.96}
                     />
                     <polyline
                       className="route-flow-dash"
                       points={pts}
                       fill="none"
-                      stroke="#dfe1f4"
-                      strokeWidth={1.6}
+                      stroke="#ffffff"
+                      strokeWidth={1.8}
                       strokeDasharray="8 9"
                       strokeLinecap="round"
                       strokeLinejoin="round"
-                      opacity={0.8}
+                      opacity={0.85}
                     />
                   </g>
                 );
@@ -689,26 +711,48 @@ export const CityGraphSVG: React.FC<CityGraphSVGProps> = ({
                 );
               })}
 
-              {/* 4. GSAP Animated Ambulance Icon moving once along activePath */}
+              {/* 4. GSAP Animated Vehicle Icon (Ambulance or Car) moving once along activePath */}
               {activePath && activePath.length >= 2 && (
                 <g ref={vehicleRef} pointerEvents="none" opacity={0}>
                   <circle r={15} fill={`${routeColor}22`} stroke={routeColor} strokeWidth={1} />
-                  <rect
-                    x={-11}
-                    y={-6.5}
-                    width={22}
-                    height={13}
-                    rx={3}
-                    fill="#f8fafc"
-                    stroke="#050814"
-                    strokeWidth={1.3}
-                  />
-                  <rect x={-11} y={-6.5} width={3} height={13} rx={1} fill="#ff3d71" />
-                  <rect x={4} y={-4.5} width={4.8} height={9} rx={1.2} fill="#0a0e1a" />
-                  <rect x={0.8} y={-3.8} width={2.2} height={3.5} rx={0.6} fill="#ff3d71" />
-                  <rect x={0.8} y={0.3} width={2.2} height={3.5} rx={0.6} fill="#00e5ff" />
-                  <rect x={-4.2} y={-3.8} width={2.2} height={7.6} fill="#ef4444" />
-                  <rect x={-6.9} y={-1.1} width={7.6} height={2.2} fill="#ef4444" />
+                  {resolvedVehicleType === 'car' ? (
+                    <>
+                      <rect
+                        x={-11}
+                        y={-5.8}
+                        width={22}
+                        height={11.6}
+                        rx={3.8}
+                        fill="#38bdf8"
+                        stroke="#050814"
+                        strokeWidth={1.3}
+                      />
+                      <rect x={-5.5} y={-4.2} width={10} height={8.4} rx={2} fill="#0a0e1a" />
+                      <rect x={-3.5} y={-3.5} width={5.2} height={7} rx={1.2} fill="#7dd3fc" />
+                      <rect x={8.2} y={-4.4} width={2.2} height={2.5} rx={0.6} fill="#fef08a" />
+                      <rect x={8.2} y={1.9} width={2.2} height={2.5} rx={0.6} fill="#fef08a" />
+                      <rect x={-10.8} y={-4.2} width={1.6} height={8.4} rx={0.6} fill="#ff3d71" />
+                    </>
+                  ) : (
+                    <>
+                      <rect
+                        x={-11}
+                        y={-6.5}
+                        width={22}
+                        height={13}
+                        rx={3}
+                        fill="#f8fafc"
+                        stroke="#050814"
+                        strokeWidth={1.3}
+                      />
+                      <rect x={-11} y={-6.5} width={3} height={13} rx={1} fill="#ff3d71" />
+                      <rect x={4} y={-4.5} width={4.8} height={9} rx={1.2} fill="#0a0e1a" />
+                      <rect x={0.8} y={-3.8} width={2.2} height={3.5} rx={0.6} fill="#ff3d71" />
+                      <rect x={0.8} y={0.3} width={2.2} height={3.5} rx={0.6} fill="#00e5ff" />
+                      <rect x={-4.2} y={-3.8} width={2.2} height={7.6} fill="#ef4444" />
+                      <rect x={-6.9} y={-1.1} width={7.6} height={2.2} fill="#ef4444" />
+                    </>
+                  )}
                 </g>
               )}
             </g>

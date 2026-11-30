@@ -2,6 +2,8 @@ import type {
   BenchmarkRunRequest,
   BenchmarkRunResponse,
   CityGraph,
+  CountryBuildRequest,
+  CountrySearchResponse,
   DispatchAssignRequest,
   DispatchAssignResponse,
   GraphGenerateRequest,
@@ -88,6 +90,18 @@ export const api: ResQRouteClient = {
 
   findNearestPuneHospitals: (req: PuneNearestHospitalsRequest) =>
     requestJson<PuneNearestHospitalsResponse>('/api/graph/pune/nearest-hospitals', {
+      method: 'POST',
+      body: JSON.stringify(req),
+    }),
+
+  searchCountryCities: (query: string, countryHint?: string) => {
+    const params = new URLSearchParams({ q: query });
+    if (countryHint?.trim()) params.set('country_hint', countryHint.trim());
+    return requestJson<CountrySearchResponse>(`/api/graph/country/search?${params.toString()}`);
+  },
+
+  buildCountryGraph: (req: CountryBuildRequest) =>
+    requestJson<CityGraph>('/api/graph/country/build', {
       method: 'POST',
       body: JSON.stringify(req),
     }),

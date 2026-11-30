@@ -8,12 +8,19 @@ from fastapi import APIRouter, HTTPException, Query
 
 from app.schemas.models import (
     CityGraph,
+    CountryBuildRequest,
+    CountrySearchResponse,
     GraphGenerateRequest,
     PuneNearestHospitalsRequest,
     PuneNearestHospitalsResponse,
     PuneSearchResponse,
     PuneSnapRequest,
     PuneSnapResponse,
+)
+from app.services.country_service import (
+    CountryGeocodeError,
+    build_country_car_graph,
+    search_country_cities,
 )
 from app.services.engine_service import (
     EngineExecutionError,
@@ -103,6 +110,26 @@ def nearest_pune_hospitals(req: PuneNearestHospitalsRequest) -> PuneNearestHospi
     except EngineExecutionError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     return PuneNearestHospitalsResponse(**result)
+
+
+@router.get("/country/search", response_model=CountrySearchResponse)
+def search_cities_in_country(
+    q: str = Query(min_length=2, max_length=120),
+    country_hint: str | None = Query(default=None, max_length=80),
+) -> CountrySearchResponse:
+    """Search cities inside a chosen country (or worldwide) for normal car highway routing."""
+    results = search_country_cities(q, country_hint=country_hint)
+    return CountrySearchResponse(results=results)
+
+
+@router.post("/country/build", response_model=CityGraph)
+def build_country_graph(req: CountryBuildRequest) -> CityGraph:
+    """Build a C++-routable inter-city car highway network from user-entered cities."""
+    try:
+        graph = build_country_car_graph(cities=req.cities, country_hint=req.country_hint)
+    except CountryGeocodeError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return traffic_state.set_graph(graph)
 
 
 @router.get("/current", response_model=CityGraph)

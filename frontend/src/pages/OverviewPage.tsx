@@ -138,6 +138,8 @@ export const OverviewPage: React.FC = () => {
   const srcName = customSource?.label ?? graph?.nodes[source]?.label ?? `Node ${source}`;
   const dstName = customDestination?.label ?? graph?.nodes[destination]?.label ?? `Node ${destination}`;
 
+  const isCountry = graph?.meta?.map_mode === 'country';
+
   return (
     <div ref={pageRef} className="space-y-6">
       {/* Top KPI row */}
@@ -145,15 +147,19 @@ export const OverviewPage: React.FC = () => {
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h1 className="font-display text-xl font-bold tracking-tight text-[#dfe1f4]">
-              Pune Emergency Routing Command Overview
+              {isCountry
+                ? 'Country Highway Car Routing Overview'
+                : 'Pune Emergency Routing Command Overview'}
             </h1>
             <p className="text-xs text-[#bac9cc]">
-              Real OpenStreetMap / OSRM Pune street network routed via our C++17 shortest-path engine.
+              {isCountry
+                ? 'User-defined inter-city highway graph for normal car routing via our C++17 shortest-path engine.'
+                : 'Real OpenStreetMap / OSRM Pune street network routed via our C++17 shortest-path engine.'}
             </p>
           </div>
           {graph && (
             <span className="rounded-md border border-[#3b494c]/60 bg-[#171b28] px-3 py-1 font-mono text-[11px] text-[#bac9cc]">
-              CITY:{' '}
+              {isCountry ? 'COUNTRY:' : 'CITY:'}{' '}
               <span className="text-[#00e5ff] font-semibold">
                 {graph.meta?.city ?? 'Pune, India'}
               </span>{' '}
@@ -168,12 +174,14 @@ export const OverviewPage: React.FC = () => {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 perspective-900">
           <div className="kpi-stagger">
             <StatCard
-              label="Pune Landmarks"
+              label={isCountry ? 'Entered Cities' : 'Pune Landmarks'}
               value={graph ? graph.node_count.toLocaleString() : '—'}
               subvalue={
-                trafficStats.hospitalsCount > 0
-                  ? `${trafficStats.hospitalsCount} major hospitals · ${graph?.node_count ?? 0} nodes`
-                  : 'Loading Pune street mesh'
+                isCountry
+                  ? `${graph?.node_count ?? 0} cities · Car Highway mode`
+                  : trafficStats.hospitalsCount > 0
+                    ? `${trafficStats.hospitalsCount} major hospitals · ${graph?.node_count ?? 0} nodes`
+                    : 'Loading Pune street mesh'
               }
             />
           </div>
@@ -261,6 +269,32 @@ export const OverviewPage: React.FC = () => {
               >
                 {busyGraph ? 'Loading…' : 'Reload Pune'}
               </button>
+            </div>
+
+            {/* Dual Routing Section Cards (City Emergency vs Country Car) */}
+            <div className="grid grid-cols-2 gap-2">
+              <Link
+                to="/network"
+                className="rounded-lg border border-[#05e777]/45 bg-[#05e777]/10 px-3 py-2 text-left transition hover:bg-[#05e777]/20"
+              >
+                <div className="font-mono text-[11px] font-bold text-[#62ff96] uppercase">
+                  City · Ambulance
+                </div>
+                <div className="text-[10px] text-[#bac9cc] truncate">
+                  Pune hospitals, ETA &amp; emergency
+                </div>
+              </Link>
+              <Link
+                to="/country"
+                className="rounded-lg border border-[#38bdf8]/45 bg-[#38bdf8]/10 px-3 py-2 text-left transition hover:bg-[#38bdf8]/20"
+              >
+                <div className="font-mono text-[11px] font-bold text-[#7dd3fc] uppercase">
+                  Country · Car
+                </div>
+                <div className="text-[10px] text-[#bac9cc] truncate">
+                  Enter cities &amp; highway route
+                </div>
+              </Link>
             </div>
 
             {/* Any-Location -> Nearest Hospital & Emergency Dispatch */}

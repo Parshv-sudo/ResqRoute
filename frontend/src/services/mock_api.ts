@@ -8,6 +8,8 @@ import type {
   BenchmarkRunRequest,
   BenchmarkRunResponse,
   CityGraph,
+  CountryBuildRequest,
+  CountrySearchResponse,
   DispatchAssignRequest,
   DispatchAssignResponse,
   Edge,
@@ -146,6 +148,13 @@ export const mockApi: ResQRouteClient = {
     quickest_hospital_id: null,
     hospitals: [],
   }),
+
+  searchCountryCities: async (): Promise<CountrySearchResponse> => ({ results: [] }),
+
+  buildCountryGraph: async (req: CountryBuildRequest): Promise<CityGraph> => {
+    void req;
+    throw new Error('Dev-only mock stub: connect to real backend for country network building.');
+  },
 
   computeRoute: async (req: RouteComputeRequest): Promise<RouteComputeResponse> => {
     if (!mockGraph) throw new Error('No mock graph loaded.');

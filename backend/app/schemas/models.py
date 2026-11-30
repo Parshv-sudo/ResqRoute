@@ -332,3 +332,35 @@ class PuneTrafficStatusResponse(BaseModel):
     blocked_edges: int = 0
     synced_at: str | None = None
     graph: CityGraph | None = None
+
+
+class CountryCityInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(min_length=2, max_length=120)
+    lat: float | None = Field(default=None, ge=-85.0, le=85.0, allow_inf_nan=False)
+    lon: float | None = Field(default=None, ge=-180.0, le=180.0, allow_inf_nan=False)
+    area: str | None = None
+
+
+class CountryCityCandidate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str
+    area: str
+    country: str
+    lat: float
+    lon: float
+
+
+class CountrySearchResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    results: list[CountryCityCandidate]
+
+
+class CountryBuildRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    cities: list[CountryCityInput] = Field(min_length=2, max_length=20)
+    country_hint: str | None = Field(default=None, max_length=80)

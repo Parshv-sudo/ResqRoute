@@ -41,9 +41,10 @@ export interface GraphMeta {
   density?: number;
   world_size_km?: number;
   v_max_kmh?: number;
-  map_mode?: 'pune' | 'grid' | string;
+  map_mode?: 'pune' | 'country' | 'grid' | string;
+  vehicle_type?: 'ambulance' | 'car' | string;
   city?: string;
-  traffic_source?: 'free_flow' | 'simulation_preset' | 'tomtom_live' | string;
+  traffic_source?: 'free_flow' | 'osrm_highway' | 'tomtom_live' | string;
   preset_label?: string;
   traffic_synced_at?: string;
   live_tomtom_configured?: boolean;
@@ -301,6 +302,30 @@ export interface PuneNearestHospitalsResponse {
   hospitals: PuneHospitalEta[];
 }
 
+export interface CountryCityInput {
+  name: string;
+  lat?: number;
+  lon?: number;
+  area?: string;
+}
+
+export interface CountryCityCandidate {
+  name: string;
+  area: string;
+  country: string;
+  lat: number;
+  lon: number;
+}
+
+export interface CountrySearchResponse {
+  results: CountryCityCandidate[];
+}
+
+export interface CountryBuildRequest {
+  cities: CountryCityInput[];
+  country_hint?: string;
+}
+
 export interface ResQRouteClient {
   health: () => Promise<HealthResponse>;
   generateGraph: (req: GraphGenerateRequest) => Promise<CityGraph>;
@@ -311,6 +336,8 @@ export interface ResQRouteClient {
   findNearestPuneHospitals: (
     req: PuneNearestHospitalsRequest
   ) => Promise<PuneNearestHospitalsResponse>;
+  searchCountryCities: (query: string, countryHint?: string) => Promise<CountrySearchResponse>;
+  buildCountryGraph: (req: CountryBuildRequest) => Promise<CityGraph>;
   computeRoute: (req: RouteComputeRequest) => Promise<RouteComputeResponse>;
   updateTraffic: (req: TrafficUpdateRequest) => Promise<TrafficUpdateResponse>;
   blockRoad: (req: TrafficBlockRequest) => Promise<TrafficUpdateResponse>;

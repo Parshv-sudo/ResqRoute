@@ -6,7 +6,8 @@ import { ALGORITHM_META } from '../types/contracts';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Overview' },
-  { to: '/network', label: 'City Network' },
+  { to: '/network', label: 'City (Ambulance)' },
+  { to: '/country', label: 'Country (Car)' },
   { to: '/compare', label: 'Algorithm Comparison' },
   { to: '/benchmarks', label: 'Benchmark Analytics' },
   { to: '/dispatch', label: 'Fleet Dispatch' },
@@ -102,7 +103,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               {graph && (
                 <span className="hidden md:inline-flex items-center gap-1.5 rounded-md border border-[#3b494c]/45 bg-[#171b28] px-2.5 py-1.5 text-[#dfe1f4] tabular-nums">
                   <span className="text-[#849396]">
-                    {graph.meta?.map_mode === 'pune' ? 'PUNE' : 'NET'}
+                    {graph.meta?.map_mode === 'pune'
+                      ? 'CITY'
+                      : graph.meta?.map_mode === 'country'
+                        ? 'COUNTRY'
+                        : 'NET'}
                   </span>
                   <span>
                     {graph.node_count}V / {graph.edge_count}E

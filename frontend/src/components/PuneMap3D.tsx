@@ -22,6 +22,7 @@ interface PuneMap3DProps {
   customDestination?: PuneSnapResponse | null;
   activePath: number[] | null;
   isBaseline?: boolean;
+  vehicleType?: 'ambulance' | 'car';
   extraRoutes?: ExtraRouteOverlay[];
   badgeMarkers?: NodeBadgeMarker[];
   hideSingleEndpoints?: boolean;
@@ -45,9 +46,9 @@ const API_BASE =
       ? `${window.location.origin}${RAW_API_BASE}`
       : RAW_API_BASE;
 
-function hasPuneGeography(graph: CityGraph): boolean {
+function hasGeoMap(graph: CityGraph): boolean {
   return Boolean(
-    graph.meta?.map_mode === 'pune' &&
+    (graph.meta?.map_mode === 'pune' || graph.meta?.map_mode === 'country') &&
       graph.meta?.node_coords &&
       Object.keys(graph.meta.node_coords).length > 0 &&
       graph.meta?.edge_meta
@@ -136,7 +137,7 @@ function interpolateAlongRoute(
 }
 
 export const PuneMap3D: React.FC<PuneMap3DProps> = (props) => {
-  if (!hasPuneGeography(props.graph)) {
+  if (!hasGeoMap(props.graph)) {
     return <CityGraphSVG {...props} />;
   }
   return <PuneMap3DCanvas {...props} />;
@@ -150,6 +151,7 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
   customDestination = null,
   activePath,
   isBaseline = false,
+  vehicleType,
   extraRoutes = [],
   badgeMarkers = [],
   hideSingleEndpoints = false,
@@ -169,7 +171,13 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
   const ambulanceMarkerRef = useRef<maplibregl.Marker | null>(null);
   const animFrameRef = useRef<number | null>(null);
 
+  const isCountryMap = graph.meta?.map_mode === 'country';
+  const resolvedVehicleType: 'ambulance' | 'car' =
+    vehicleType ?? (graph.meta?.vehicle_type === 'car' ? 'car' : 'ambulance');
+
   const [is3D, setIs3D] = useState(true);
+  const is3DRef = useRef(is3D);
+  is3DRef.current = is3D;
   const [replayNonce, setReplayNonce] = useState(0);
   const [webglError, setWebglError] = useState<string | null>(null);
   const [hoveredNodeId, setHoveredNodeId] = useState<number | null>(null);
@@ -611,7 +619,19 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
           },
         });
 
-        // Multi-dispatch routes
+        // Multi-dispatch routes (Fleet Dispatch — glowing beams when paths finalize)
+        map.addLayer({
+          id: 'pune-extra-routes-bloom',
+          type: 'line',
+          source: 'pune-extra-routes',
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: {
+            'line-color': ['get', 'color'],
+            'line-width': 22,
+            'line-blur': 12,
+            'line-opacity': 0.42,
+          },
+        });
         map.addLayer({
           id: 'pune-extra-routes-halo',
           type: 'line',
@@ -619,9 +639,9 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
           layout: { 'line-cap': 'round', 'line-join': 'round' },
           paint: {
             'line-color': ['get', 'color'],
-            'line-width': 9,
-            'line-blur': 4,
-            'line-opacity': 0.35,
+            'line-width': 13,
+            'line-blur': 5,
+            'line-opacity': 0.65,
           },
         });
         map.addLayer({
@@ -631,8 +651,19 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
           layout: { 'line-cap': 'round', 'line-join': 'round' },
           paint: {
             'line-color': ['get', 'color'],
-            'line-width': 4,
-            'line-opacity': 0.95,
+            'line-width': 4.6,
+            'line-opacity': 0.98,
+          },
+        });
+        map.addLayer({
+          id: 'pune-extra-routes-filament',
+          type: 'line',
+          source: 'pune-extra-routes',
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: {
+            'line-color': '#ffffff',
+            'line-width': 1.4,
+            'line-opacity': 0.72,
           },
         });
 
@@ -810,6 +841,49 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
     }
   }, [edgesGeoJSON, extraRoutesGeoJSON, nodesGeoJSON, routeGeoJSON]);
 
+  // Reframe map camera and city label visibility whenever switching between Pune city & Country highway graphs
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    const fitActiveBounds = () => {
+      if (map.getLayer('pune-nodes-label')) {
+        map.setLayerZoomRange('pune-nodes-label', isCountryMap ? 1 : 11.4, 24);
+      }
+      const b = graph.meta?.bounds;
+      if (isCountryMap && b) {
+        map.fitBounds(
+          [
+            [b.lon_min, b.lat_min],
+            [b.lon_max, b.lat_max],
+          ],
+          {
+            padding: 68,
+            pitch: is3DRef.current ? 42 : 0,
+            bearing: is3DRef.current ? -10 : 0,
+            maxZoom: 11.5,
+            duration: 750,
+          }
+        );
+      } else {
+        const center = b?.center ?? [73.8567, 18.5204];
+        map.flyTo({
+          center,
+          zoom: 12.15,
+          pitch: is3DRef.current ? 48 : 0,
+          bearing: is3DRef.current ? -14 : 0,
+          duration: 750,
+        });
+      }
+    };
+
+    if (mapReadyRef.current) {
+      fitActiveBounds();
+    } else {
+      map.once('load', fitActiveBounds);
+    }
+  }, [graph.generated_at, graph.meta?.bounds, isCountryMap]);
+
   // Toggle CARTO Dark Matter / TomTom Night basemaps + Live Traffic Flow raster overlays via backend tile proxy
   useEffect(() => {
     const map = mapRef.current;
@@ -920,7 +994,7 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
           pinSpecs.push({
             lon: sc.lon,
             lat: sc.lat,
-            badgeText: 'MY LOCATION',
+            badgeText: isCountryMap ? `ORIGIN · ${sc.label.slice(0, 18)}` : 'MY LOCATION',
             color: '#05e777',
             glow: 'rgba(5,231,119,0.45)',
           });
@@ -942,7 +1016,11 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
           pinSpecs.push({
             lon: dc.lon,
             lat: dc.lat,
-            badgeText: isHosp ? `HOSPITAL · ${dc.label.slice(0, 20)}` : 'TARGET DST',
+            badgeText: isCountryMap
+              ? `DEST · ${dc.label.slice(0, 18)}`
+              : isHosp
+                ? `HOSPITAL · ${dc.label.slice(0, 20)}`
+                : 'TARGET DST',
             color: '#ff3d71',
             glow: 'rgba(255,61,113,0.45)',
           });
@@ -978,7 +1056,16 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
         .addTo(map);
       markersRef.current.push(marker);
     }
-  }, [badgeMarkers, customDestination, customSource, destination, graph, hideSingleEndpoints, source]);
+  }, [
+    badgeMarkers,
+    customDestination,
+    customSource,
+    destination,
+    graph,
+    hideSingleEndpoints,
+    isCountryMap,
+    source,
+  ]);
 
   // Animate emergency vehicle marker ONCE along the computed route, then keep path highlighted cleanly
   useEffect(() => {
@@ -997,13 +1084,19 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
     }
 
     const initialHeading = computeHeadingDeg(stitchedRouteCoords[0], stitchedRouteCoords[1]);
-
-    if (!ambulanceMarkerRef.current) {
-      const el = document.createElement('div');
-      el.className = 'pointer-events-none relative flex items-center justify-center';
-      el.innerHTML = `
-        <div style="width:42px;height:42px;border-radius:9999px;background:radial-gradient(circle,rgba(0,229,255,0.34) 0%,rgba(255,61,113,0.16) 62%,transparent 100%);display:flex;align-items:center;justify-content:center;">
-          <div data-ambulance-rot style="transform:rotate(${initialHeading.toFixed(1)}deg);filter:drop-shadow(0 2px 6px rgba(0,229,255,0.65));transition:none;">
+    const vehicleSvgMarkup =
+      resolvedVehicleType === 'car'
+        ? `
+            <svg width="34" height="20" viewBox="-17 -10 34 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="-15" y="-7.8" width="30" height="15.6" rx="5.2" fill="#38bdf8" stroke="#050814" stroke-width="1.6"/>
+              <rect x="-7.5" y="-5.6" width="14" height="11.2" rx="2.6" fill="#0a0e1a"/>
+              <rect x="-4.5" y="-4.6" width="7" height="9.2" rx="1.6" fill="#7dd3fc"/>
+              <rect x="11.2" y="-5.8" width="3" height="3.2" rx="0.9" fill="#fef08a"/>
+              <rect x="11.2" y="2.6" width="3" height="3.2" rx="0.9" fill="#fef08a"/>
+              <rect x="-14.4" y="-5.5" width="2.2" height="11" rx="0.8" fill="#ff3d71"/>
+            </svg>
+          `
+        : `
             <svg width="34" height="22" viewBox="-17 -11 34 22" fill="none" xmlns="http://www.w3.org/2000/svg">
               <rect x="-15" y="-8.5" width="30" height="17" rx="4" fill="#f8fafc" stroke="#050814" stroke-width="1.6"/>
               <rect x="-15" y="-8.5" width="4" height="17" rx="1.5" fill="#ff3d71"/>
@@ -1013,6 +1106,15 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
               <rect x="-5.5" y="-4.8" width="2.6" height="9.6" rx="0.5" fill="#ef4444"/>
               <rect x="-9" y="-1.3" width="9.6" height="2.6" rx="0.5" fill="#ef4444"/>
             </svg>
+          `;
+
+    if (!ambulanceMarkerRef.current) {
+      const el = document.createElement('div');
+      el.className = 'pointer-events-none relative flex items-center justify-center';
+      el.innerHTML = `
+        <div style="width:42px;height:42px;border-radius:9999px;background:radial-gradient(circle,rgba(0,229,255,0.34) 0%,rgba(255,61,113,0.16) 62%,transparent 100%);display:flex;align-items:center;justify-content:center;">
+          <div data-ambulance-rot style="transform:rotate(${initialHeading.toFixed(1)}deg);filter:drop-shadow(0 2px 6px rgba(0,229,255,0.65));transition:none;">
+            ${vehicleSvgMarkup}
           </div>
         </div>
       `;
@@ -1024,7 +1126,10 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
       const rotEl = ambulanceMarkerRef.current
         .getElement()
         .querySelector('[data-ambulance-rot]') as HTMLElement | null;
-      if (rotEl) rotEl.style.transform = `rotate(${initialHeading.toFixed(1)}deg)`;
+      if (rotEl) {
+        rotEl.innerHTML = vehicleSvgMarkup;
+        rotEl.style.transform = `rotate(${initialHeading.toFixed(1)}deg)`;
+      }
     }
 
     const startTime = performance.now();
@@ -1058,20 +1163,66 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
         animFrameRef.current = null;
       }
     };
-  }, [replayNonce, stitchedRouteCoords]);
+  }, [replayNonce, resolvedVehicleType, stitchedRouteCoords]);
+
+  // Pulse intense outer bloom briefly when Fleet Dispatch finalizes multi-route paths
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReadyRef.current || extraRoutes.length === 0) return;
+    let rafId: number | null = null;
+    const tStart = performance.now();
+    const duration = 1800;
+
+    const pulseFrame = (now: number) => {
+      const p = Math.min(1, (now - tStart) / duration);
+      const wave = Math.sin(p * Math.PI * 2) * (1 - p);
+      if (map.getLayer('pune-extra-routes-bloom')) {
+        map.setPaintProperty('pune-extra-routes-bloom', 'line-opacity', 0.42 + 0.34 * Math.max(0, wave));
+        map.setPaintProperty('pune-extra-routes-bloom', 'line-width', 22 + 10 * Math.max(0, wave));
+      }
+      if (map.getLayer('pune-extra-routes-halo')) {
+        map.setPaintProperty('pune-extra-routes-halo', 'line-opacity', 0.65 + 0.25 * Math.max(0, wave));
+      }
+      if (p < 1) {
+        rafId = requestAnimationFrame(pulseFrame);
+      }
+    };
+    rafId = requestAnimationFrame(pulseFrame);
+
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, [extraRoutes]);
 
   const toggle3DPitch = () => {
     const next = !is3D;
     setIs3D(next);
     mapRef.current?.easeTo({
-      pitch: next ? 48 : 0,
-      bearing: next ? -14 : 0,
+      pitch: next ? (isCountryMap ? 42 : 48) : 0,
+      bearing: next ? (isCountryMap ? -10 : -14) : 0,
       duration: 700,
     });
   };
 
   const resetCamera = () => {
-    const center = graph.meta?.bounds?.center ?? [73.8567, 18.5204];
+    const b = graph.meta?.bounds;
+    if (isCountryMap && b) {
+      mapRef.current?.fitBounds(
+        [
+          [b.lon_min, b.lat_min],
+          [b.lon_max, b.lat_max],
+        ],
+        {
+          padding: 68,
+          pitch: is3D ? 42 : 0,
+          bearing: is3D ? -10 : 0,
+          maxZoom: 11.5,
+          duration: 850,
+        }
+      );
+      return;
+    }
+    const center = b?.center ?? [73.8567, 18.5204];
     mapRef.current?.flyTo({
       center,
       zoom: 12.15,
@@ -1098,6 +1249,7 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
           destination={destination}
           activePath={activePath}
           isBaseline={isBaseline}
+          vehicleType={resolvedVehicleType}
           extraRoutes={extraRoutes}
           badgeMarkers={badgeMarkers}
           hideSingleEndpoints={hideSingleEndpoints}
@@ -1117,7 +1269,7 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#3b494c]/45 bg-[#0a0e1a]/95 px-3.5 py-2.5 text-[11px]">
         <div className="flex flex-wrap items-center gap-3 text-[#bac9cc] font-mono">
           <span className="rounded border border-[#00e5ff]/40 bg-[#00e5ff]/10 px-2 py-0.5 text-[10px] font-bold text-[#00e5ff] uppercase">
-            PUNE REAL 3D MAP
+            {isCountryMap ? 'COUNTRY HIGHWAY 3D MAP' : 'PUNE REAL 3D MAP'}
           </span>
           {!hideSingleEndpoints && (
             <>
@@ -1162,7 +1314,7 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
                 : 'border-[#3b494c] bg-[#171b28] text-[#bac9cc] hover:bg-[#262937]'
             }`}
           >
-            {is3D ? '3D Buildings (48°)' : '2D Top-Down'}
+            {is3D ? (isCountryMap ? '3D Perspective' : '3D Buildings (48°)') : '2D Top-Down'}
           </button>
           <button
             type="button"
@@ -1183,7 +1335,7 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
             onClick={resetCamera}
             className="rounded-md border border-[#3b494c]/60 bg-[#171b28] px-2.5 py-1 text-[#bac9cc] hover:bg-[#262937]"
           >
-            Center Pune
+            {isCountryMap ? 'Fit Country' : 'Center Pune'}
           </button>
         </div>
       </div>
@@ -1224,15 +1376,25 @@ const PuneMap3DCanvas: React.FC<PuneMap3DProps> = ({
               {graph.nodes[hoveredNodeId]?.label ?? hoveredNodeId}
             </span>{' '}
             (Node #{hoveredNodeId}) — click to set{' '}
-            {pickMode === 'source' ? 'My Location' : 'Destination Hospital'}
+            {isCountryMap
+              ? pickMode === 'source'
+                ? 'Origin City'
+                : 'Destination City'
+              : pickMode === 'source'
+                ? 'My Location'
+                : 'Destination Hospital'}
           </span>
         ) : (
           <span>
             {pickMode === 'inspect'
-              ? 'Click any Pune road corridor to inspect live speed & distance, drag to pan, scroll to zoom.'
-              : `Click ANYWHERE in Pune to set ${
-                  pickMode === 'source' ? 'your Current Location' : 'Destination Hospital'
-                }. Ambulance drives once and leaves route highlighted.`}
+              ? 'Click any corridor to inspect live speed & distance, drag to pan, scroll to zoom.'
+              : isCountryMap
+                ? `Click any city marker to set ${
+                    pickMode === 'source' ? 'Origin City' : 'Destination City'
+                  }. Car drives once and leaves highway highlighted.`
+                : `Click ANYWHERE in Pune to set ${
+                    pickMode === 'source' ? 'your Current Location' : 'Destination Hospital'
+                  }. Ambulance drives once and leaves route highlighted.`}
           </span>
         )}
       </div>
