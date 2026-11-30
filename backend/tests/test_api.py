@@ -552,12 +552,14 @@ def test_single_container_spa_serving(monkeypatch: pytest.MonkeyPatch, tmp_path:
 
     r_root = client.get("/")
     assert r_root.status_code == 200 and "ResQRoute SPA" in r_root.text
+    assert "no-store" in r_root.headers.get("cache-control", "").lower()
 
     r_route = client.get("/dispatch")
     assert r_route.status_code == 200 and "ResQRoute SPA" in r_route.text
 
     r_asset = client.get("/assets/app.js")
     assert r_asset.status_code == 200 and "console.log" in r_asset.text
+    assert "immutable" in r_asset.headers.get("cache-control", "").lower()
 
     # Unknown /api/* routes must still return 404 (not index.html)
     assert client.get("/api/does-not-exist").status_code == 404

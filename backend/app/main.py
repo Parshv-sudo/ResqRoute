@@ -4,6 +4,7 @@ FastAPI application entry point for ResQRoute.
 
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 import mimetypes
 import os
 import pathlib
@@ -16,6 +17,7 @@ mimetypes.add_type("application/javascript", ".mjs")
 from app.routes import benchmark, dispatch, graph, route, traffic
 from app.schemas.models import HealthResponse
 from app.services.engine_service import REPO_ROOT, is_engine_available
+from app.services.pune_service import load_pune_graph
 from app.simulation.traffic_state import traffic_state
 
 DEFAULT_CORS_ORIGINS = [
@@ -33,10 +35,26 @@ def _cors_origins() -> list[str]:
     return [origin.strip() for origin in raw.split(",") if origin.strip()]
 
 
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Pre-load Pune road graph in production single-container deployments so state is ready after restarts."""
+    if (
+        os.environ.get("RESQROUTE_SERVE_FRONTEND") == "1"
+        and not os.environ.get("PYTEST_CURRENT_TEST")
+        and traffic_state.get_graph() is None
+    ):
+        try:
+            traffic_state.set_graph(load_pune_graph())
+        except Exception:
+            pass
+    yield
+
+
 app = FastAPI(
     title="ResQRoute API",
     description="Dynamic Emergency Vehicle Routing and Algorithm Benchmarking System",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -85,7 +103,12 @@ def serve_spa(full_path: str):
     if full_path:
         candidate = (dist_dir / full_path).resolve()
         if candidate.is_file() and candidate.is_relative_to(dist_dir):
-            return FileResponse(candidate)
+            headers = (
+                {"Cache-Control": "public, max-age=31536000, immutable"}
+                if full_path.startswith("assets/")
+                else {"Cache-Control": "no-store, no-cache, must-revalidate"}
+            )
+            return FileResponse(candidate, headers=headers)
         if (
             full_path.startswith("assets/")
             or pathlib.Path(full_path).suffix.lower()
@@ -95,5 +118,8 @@ def serve_spa(full_path: str):
 
     index_file = dist_dir / "index.html"
     if index_file.is_file():
-        return FileResponse(index_file)
+        return FileResponse(
+            index_file,
+            headers={"Cache-Control": "no-store, no-cache, must-revalidate"},
+        )
     raise HTTPException(status_code=404, detail="Frontend index.html not found.")

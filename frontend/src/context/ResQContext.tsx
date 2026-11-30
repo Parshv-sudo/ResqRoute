@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../services';
 import type {
   Algorithm,
@@ -79,6 +79,35 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const clearError = useCallback(() => setActionError(null), []);
 
+  const graphRef = useRef(graph);
+  graphRef.current = graph;
+  const countryCitiesRef = useRef(countryCities);
+  countryCitiesRef.current = countryCities;
+  const countryHintRef = useRef(countryHint);
+  countryHintRef.current = countryHint;
+
+  const recoverBackendGraph = useCallback(async (forcePune = false): Promise<boolean> => {
+    try {
+      if (
+        !forcePune &&
+        graphRef.current?.meta?.map_mode === 'country' &&
+        countryCitiesRef.current.length >= 2
+      ) {
+        const rebuilt = await api.buildCountryGraph({
+          cities: countryCitiesRef.current,
+          country_hint: countryHintRef.current.trim() || undefined,
+        });
+        setGraph(rebuilt);
+        return true;
+      }
+      const pune = await api.loadPuneGraph();
+      setGraph(pune);
+      return true;
+    } catch {
+      return false;
+    }
+  }, []);
+
   const computeRouteInternal = useCallback(
     async (alg: Algorithm, src: number, dst: number): Promise<RouteComputeResponse | null> => {
       setBusyRoute(true);
@@ -88,13 +117,26 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setLatestRoute(res);
         return res;
       } catch (err) {
+        if (err instanceof ApiError && err.status === 400 && err.message.toLowerCase().includes('no city graph')) {
+          const recovered = await recoverBackendGraph();
+          if (recovered) {
+            try {
+              const retryRes = await api.computeRoute({ algorithm: alg, source: src, destination: dst });
+              setLatestRoute(retryRes);
+              return retryRes;
+            } catch (retryErr) {
+              setActionError(formatError(retryErr));
+              return null;
+            }
+          }
+        }
         setActionError(formatError(err));
         return null;
       } finally {
         setBusyRoute(false);
       }
     },
-    []
+    [recoverBackendGraph]
   );
 
   const fetchHospitalsInternal = useCallback(
@@ -109,24 +151,47 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
       try {
         const chosenAlg = opts.alg ?? algorithm;
         const effectiveAlg: Algorithm = chosenAlg === 'bfs' ? 'astar' : chosenAlg;
-        const res = await api.findNearestPuneHospitals({
+        const reqBody = {
           lat: opts.lat,
           lon: opts.lon,
           label: opts.label,
           source_node_id: opts.lat !== undefined ? undefined : opts.sourceNodeId,
           algorithm: effectiveAlg,
-        });
+        };
+        const res = await api.findNearestPuneHospitals(reqBody);
         setNearestHospitals(res.hospitals);
         setQuickestHospitalId(res.quickest_hospital_id);
         return res;
       } catch (err) {
+        if (err instanceof ApiError && err.status === 400 && err.message.toLowerCase().includes('no city graph')) {
+          const recovered = await recoverBackendGraph(true);
+          if (recovered) {
+            try {
+              const chosenAlg = opts.alg ?? algorithm;
+              const effectiveAlg: Algorithm = chosenAlg === 'bfs' ? 'astar' : chosenAlg;
+              const retryRes = await api.findNearestPuneHospitals({
+                lat: opts.lat,
+                lon: opts.lon,
+                label: opts.label,
+                source_node_id: opts.lat !== undefined ? undefined : opts.sourceNodeId,
+                algorithm: effectiveAlg,
+              });
+              setNearestHospitals(retryRes.hospitals);
+              setQuickestHospitalId(retryRes.quickest_hospital_id);
+              return retryRes;
+            } catch (retryErr) {
+              setActionError(formatError(retryErr));
+              return null;
+            }
+          }
+        }
         setActionError(formatError(err));
         return null;
       } finally {
         setBusyHospitals(false);
       }
     },
-    [algorithm]
+    [algorithm, recoverBackendGraph]
   );
 
   const loadPuneGraph = useCallback(async () => {
@@ -502,20 +567,36 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
-  const runDispatch = useCallback(async (req: DispatchAssignRequest): Promise<DispatchAssignResponse | null> => {
-    setBusyDispatch(true);
-    setActionError(null);
-    try {
-      const res = await api.assignDispatch(req);
-      setDispatchResult(res);
-      return res;
-    } catch (err) {
-      setActionError(formatError(err));
-      return null;
-    } finally {
-      setBusyDispatch(false);
-    }
-  }, []);
+  const runDispatch = useCallback(
+    async (req: DispatchAssignRequest): Promise<DispatchAssignResponse | null> => {
+      setBusyDispatch(true);
+      setActionError(null);
+      try {
+        const res = await api.assignDispatch(req);
+        setDispatchResult(res);
+        return res;
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 400 && err.message.toLowerCase().includes('no city graph')) {
+          const recovered = await recoverBackendGraph(true);
+          if (recovered) {
+            try {
+              const retryRes = await api.assignDispatch(req);
+              setDispatchResult(retryRes);
+              return retryRes;
+            } catch (retryErr) {
+              setActionError(formatError(retryErr));
+              return null;
+            }
+          }
+        }
+        setActionError(formatError(err));
+        return null;
+      } finally {
+        setBusyDispatch(false);
+      }
+    },
+    [recoverBackendGraph]
+  );
 
   const buildCountryNetwork = useCallback(
     async (
