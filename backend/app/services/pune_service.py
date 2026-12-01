@@ -148,28 +148,48 @@ def _haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return 2.0 * radius_km * math.asin(math.sqrt(a))
 
 
-def _nearest_pune_node(graph: CityGraph, lat: float, lon: float) -> tuple[int, str, float, float, float]:
+def _nearest_pune_nodes(
+    graph: CityGraph,
+    lat: float,
+    lon: float,
+    *,
+    k: int = 1,
+    exclude_hospitals: bool = False,
+) -> list[tuple[int, str, float, float, float]]:
     node_coords = graph.meta.get("node_coords", {}) if isinstance(graph.meta, dict) else {}
-    best_id = 0
-    best_label = graph.nodes[0].label if graph.nodes else "0"
-    best_dist = float("inf")
-    best_lat = lat
-    best_lon = lon
+    rows: list[tuple[float, int, str, float, float]] = []
 
     for nid_str, info in node_coords.items():
         if not isinstance(info, dict):
             continue
+        is_hosp = info.get("kind") == "hospital" or info.get("role") == "hospital"
+        if exclude_hospitals and is_hosp:
+            continue
         nlat = float(info["lat"])
         nlon = float(info["lon"])
         dist = _haversine_km(lat, lon, nlat, nlon)
-        if dist < best_dist:
-            best_dist = dist
-            best_id = int(nid_str)
-            best_label = str(info.get("label") or graph.nodes[best_id].label)
-            best_lat = nlat
-            best_lon = nlon
+        nid = int(nid_str)
+        nlabel = str(info.get("label") or graph.nodes[nid].label)
+        rows.append((dist, nid, nlabel, nlat, nlon))
 
-    return best_id, best_label, round(best_dist, 3), best_lat, best_lon
+    if not rows and exclude_hospitals:
+        return _nearest_pune_nodes(graph, lat, lon, k=k, exclude_hospitals=False)
+
+    rows.sort(key=lambda item: item[0])
+    return [(nid, lbl, round(dist, 3), nlat, nlon) for dist, nid, lbl, nlat, nlon in rows[:k]]
+
+
+def _nearest_pune_node(
+    graph: CityGraph,
+    lat: float,
+    lon: float,
+    *,
+    exclude_hospitals: bool = False,
+) -> tuple[int, str, float, float, float]:
+    top = _nearest_pune_nodes(graph, lat, lon, k=1, exclude_hospitals=exclude_hospitals)
+    if not top:
+        return 0, graph.nodes[0].label if graph.nodes else "0", 0.0, lat, lon
+    return top[0]
 
 
 def search_pune_locations(state: TrafficState, query: str) -> list[dict[str, Any]]:
@@ -289,13 +309,52 @@ def snap_pune_coordinate(
     lon: float,
     label: str | None = None,
     role: Literal["source", "destination"] = "destination",
+    destination_id: int | None = None,
 ) -> dict[str, Any]:
-    """Snap any clicked Pune coordinate to nearest network intersection & real street connector."""
+    """
+    Snap any clicked or GPS Pune coordinate onto a street junction & OSRM connector.
+    When role=='source', excludes hospitals as generic entry waypoints and chooses the
+    non-backtracking junction toward `destination_id` when known.
+    """
     snapshot = state.get_graph()
     if snapshot is None:
         raise NoGraphLoadedError("No city graph loaded. Call POST /api/graph/pune first.")
 
-    nid, nlbl, euclid_km, nlat, nlon = _nearest_pune_node(snapshot, lat, lon)
+    is_source = role == "source"
+    candidates = _nearest_pune_nodes(snapshot, lat, lon, k=4 if is_source else 1, exclude_hospitals=is_source)
+    nid, nlbl, euclid_km, nlat, nlon = candidates[0]
+
+    node_coords = snapshot.meta.get("node_coords", {}) if isinstance(snapshot.meta, dict) else {}
+    if is_source and destination_id is not None and 0 <= destination_id < snapshot.node_count:
+        dst_info = node_coords.get(str(destination_id), {}) if isinstance(node_coords, dict) else {}
+        if isinstance(dst_info, dict) and "lat" in dst_info and "lon" in dst_info:
+            dlat = float(dst_info["lat"])
+            dlon = float(dst_info["lon"])
+            dlbl = str(dst_info.get("label") or snapshot.nodes[destination_id].label)
+            direct_km = round(_haversine_km(lat, lon, dlat, dlon), 3)
+            # If user is already closer to the chosen destination than to any road junction, go straight there
+            if direct_km <= max(0.35, euclid_km * 1.1):
+                nid, nlbl, euclid_km, nlat, nlon = destination_id, dlbl, direct_km, dlat, dlon
+            elif len(candidates) > 1:
+                def _score_entry(cand: tuple[int, str, float, float, float]) -> tuple[float, tuple[int, str, float, float, float]]:
+                    cid, _clbl, cdist, _clat, _clon = cand
+                    route = compute_route(
+                        graph=snapshot,
+                        algorithm="astar",
+                        source=cid,
+                        destination=destination_id,
+                    )
+                    if not route.success or route.total_cost is None:
+                        return float("inf"), cand
+                    entry_min = (cdist / 32.0) * 60.0
+                    return entry_min + float(route.total_cost), cand
+
+                with ThreadPoolExecutor(max_workers=4) as pool:
+                    scored = list(pool.map(_score_entry, candidates))
+                scored.sort(key=lambda pair: pair[0])
+                if scored[0][0] < float("inf"):
+                    nid, nlbl, euclid_km, nlat, nlon = scored[0][1]
+
     resolved_label = label.strip() if label and label.strip() else ""
 
     if not resolved_label:
@@ -593,6 +652,20 @@ def find_nearest_pune_hospitals(
         if route_res.success and route_res.total_cost is not None:
             core_min = round(float(route_res.total_cost), 2)
             core_km = round(float(route_res.path_distance_km or 0.0), 2)
+            eta_min = round(conn_min + core_min, 2)
+            total_dist_km = round(conn_km + core_km, 2)
+            path = route_res.path
+
+            # If user's GPS is closer directly to this hospital than routing via entry chowk
+            if lat is not None and lon is not None and straight_km <= max(0.65, conn_km * 1.15):
+                direct_dist = round(max(0.05, straight_km * 1.15), 2)
+                direct_eta = round((direct_dist / 30.0) * 60.0, 2)
+                if direct_eta < eta_min:
+                    eta_min = direct_eta
+                    core_min = direct_eta
+                    total_dist_km = direct_dist
+                    path = [hid]
+
             return {
                 "node_id": hid,
                 "label": hlabel,
@@ -600,11 +673,11 @@ def find_nearest_pune_hospitals(
                 "lat": round(hlat, 6),
                 "lon": round(hlon, 6),
                 "reachable": True,
-                "eta_min": round(conn_min + core_min, 2),
+                "eta_min": eta_min,
                 "core_route_min": core_min,
-                "distance_km": round(conn_km + core_km, 2),
+                "distance_km": total_dist_km,
                 "straight_line_km": straight_km,
-                "path": route_res.path,
+                "path": path,
                 "is_quickest": False,
             }
         return {

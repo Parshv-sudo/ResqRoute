@@ -258,6 +258,7 @@ class PuneSnapRequest(BaseModel):
     lon: float = Field(ge=73.65, le=74.10, allow_inf_nan=False)
     label: str | None = None
     role: Literal["source", "destination"] = "destination"
+    destination_id: int | None = Field(default=None, ge=0)
 
 
 class PuneSnapResponse(BaseModel):

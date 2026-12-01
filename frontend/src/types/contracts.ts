@@ -245,6 +245,7 @@ export interface PuneSnapRequest {
   lon: number;
   label?: string;
   role?: 'source' | 'destination';
+  destination_id?: number;
 }
 
 export interface PuneSnapResponse {

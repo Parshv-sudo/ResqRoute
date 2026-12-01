@@ -83,6 +83,7 @@ def snap_pune_point(req: PuneSnapRequest) -> PuneSnapResponse:
             lon=req.lon,
             label=req.label,
             role=req.role,
+            destination_id=req.destination_id,
         )
     except NoGraphLoadedError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

@@ -626,6 +626,24 @@ def test_pune_snap_search_and_tomtom_missing_key(monkeypatch: pytest.MonkeyPatch
     )
     assert route.status_code == 200 and route.json()["success"] is True
 
+    # GPS source snap near Bharati Hospital heading to Ruby Hall must NOT stop at Bharati first
+    ruby_id = next(n["id"] for n in g["nodes"] if "Ruby Hall" in n["label"])
+    bharati_id = next(n["id"] for n in g["nodes"] if "Bharati" in n["label"])
+    gps_snap = client.post(
+        "/api/graph/pune/snap",
+        json={
+            "lat": 18.4585,
+            "lon": 73.8548,
+            "label": "My GPS Location",
+            "role": "source",
+            "destination_id": ruby_id,
+        },
+    )
+    assert gps_snap.status_code == 200
+    gs = gps_snap.json()
+    assert gs["nearest_node_id"] != bharati_id
+    assert g["meta"]["node_coords"][str(gs["nearest_node_id"])]["kind"] != "hospital"
+
     monkeypatch.delenv("TOMTOM_API_KEY", raising=False)
     missing_key = client.post("/api/traffic/pune-sync", json={})
     assert missing_key.status_code == 400

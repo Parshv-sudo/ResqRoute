@@ -321,6 +321,37 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
     [algorithm, computeRouteInternal]
   );
 
+  const routeToTarget = useCallback(
+    async (
+      alg: Algorithm,
+      dstNodeId: number,
+      activeCustomSrc: PuneSnapResponse | null,
+      fallbackSrcNodeId: number
+    ): Promise<RouteComputeResponse | null> => {
+      if (activeCustomSrc && graphRef.current?.meta?.map_mode === 'pune') {
+        setBusyRoute(true);
+        try {
+          const reaimed = await api.snapPuneCoordinate({
+            lat: activeCustomSrc.lat,
+            lon: activeCustomSrc.lon,
+            label: activeCustomSrc.label,
+            role: 'source',
+            destination_id: dstNodeId,
+          });
+          setCustomSource(reaimed);
+          setSourceState(reaimed.nearest_node_id);
+          return await computeRouteInternal(alg, reaimed.nearest_node_id, dstNodeId);
+        } catch {
+          return await computeRouteInternal(alg, fallbackSrcNodeId, dstNodeId);
+        } finally {
+          setBusyRoute(false);
+        }
+      }
+      return computeRouteInternal(alg, fallbackSrcNodeId, dstNodeId);
+    },
+    [computeRouteInternal]
+  );
+
   const setSource = useCallback(
     (nodeId: number) => {
       setCustomSource(null);
@@ -338,9 +369,9 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
     (nodeId: number) => {
       setCustomDestination(null);
       setDestinationState(nodeId);
-      if (graph) void computeRouteInternal(algorithm, source, nodeId);
+      if (graph) void routeToTarget(algorithm, nodeId, customSource, source);
     },
-    [algorithm, computeRouteInternal, graph, source]
+    [algorithm, customSource, graph, routeToTarget, source]
   );
 
   const selectHospitalDestination = useCallback(
@@ -348,9 +379,9 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setCustomDestination(null);
       setDestinationState(hospitalNodeId);
       if (!graph) return null;
-      return computeRouteInternal(algorithm, source, hospitalNodeId);
+      return routeToTarget(algorithm, hospitalNodeId, customSource, source);
     },
-    [algorithm, computeRouteInternal, graph, source]
+    [algorithm, customSource, graph, routeToTarget, source]
   );
 
   const selectCustomPuneLocation = useCallback(
@@ -365,17 +396,26 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setActionError(null);
       try {
         if (role === 'source') {
-          const scan = await fetchHospitalsInternal({ lat, lon, label, alg: algorithm });
-          if (!scan) return null;
-          setCustomSource(scan.source);
-          setSourceState(scan.source.nearest_node_id);
-          await computeRouteInternal(algorithm, scan.source.nearest_node_id, destination);
-          return scan.source;
+          const [snapped, _scan] = await Promise.all([
+            api.snapPuneCoordinate({
+              lat,
+              lon,
+              label,
+              role: 'source',
+              destination_id: destination,
+            }),
+            fetchHospitalsInternal({ lat, lon, label, alg: algorithm }),
+          ]);
+          void _scan;
+          setCustomSource(snapped);
+          setSourceState(snapped.nearest_node_id);
+          await computeRouteInternal(algorithm, snapped.nearest_node_id, destination);
+          return snapped;
         }
         const snapped = await api.snapPuneCoordinate({ lat, lon, label, role });
         setCustomDestination(snapped);
         setDestinationState(snapped.nearest_node_id);
-        await computeRouteInternal(algorithm, source, snapped.nearest_node_id);
+        await routeToTarget(algorithm, snapped.nearest_node_id, customSource, source);
         return snapped;
       } catch (err) {
         setActionError(formatError(err));
@@ -384,7 +424,7 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setBusyRoute(false);
       }
     },
-    [algorithm, computeRouteInternal, destination, fetchHospitalsInternal, graph, source]
+    [algorithm, computeRouteInternal, customSource, destination, fetchHospitalsInternal, graph, routeToTarget, source]
   );
 
   const clearCustomLocation = useCallback((role: 'source' | 'destination') => {
@@ -449,6 +489,7 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
       if (!scan) return null;
 
+      const activeSrcSnap = useNewCoords ? scan.source : customSource;
       if (useNewCoords) {
         setCustomSource(scan.source);
       }
@@ -459,10 +500,10 @@ export const ResQProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       setCustomDestination(null);
       setDestinationState(targetId);
-      await computeRouteInternal(weightedAlg, scan.source.nearest_node_id, targetId);
+      await routeToTarget(weightedAlg, targetId, activeSrcSnap, scan.source.nearest_node_id);
       return scan.hospitals.find((h) => h.node_id === targetId) ?? scan.hospitals[0] ?? null;
     },
-    [algorithm, computeRouteInternal, customSource, fetchHospitalsInternal, graph, source]
+    [algorithm, customSource, fetchHospitalsInternal, graph, routeToTarget, source]
   );
 
   const setAlgorithm = useCallback(
